@@ -130,6 +130,31 @@ export const FORM_LIST_TEXT = {
     historyDownloadGone: 'This file is no longer available.',
     historyDownloadSaved: 'The file is in the app storage; this phone has no way to open it from here.',
     historyDenied: 'The history of this entry is not available to you.',
+    historyOpCreate: 'Created',
+    historyOpUpdate: 'Updated',
+    historyOpDelete: 'Deleted',
+    historyOpRestore: 'Restored',
+    historyOpBaseline: 'Earlier state',
+    historyOpExclude: 'Excluded from analysis',
+    historyOpInclude: 'Included again',
+    historyDoorForm: 'form',
+    historyDoorAdmin: 'administration',
+    historyDoorQuickAction: 'quick action',
+    historyDoorJob: 'scheduled job',
+    historyDoorImport: 'import',
+    historyDoorSystem: 'system',
+    historyDoorPlugin: 'plugin',
+    historyActorUser: 'user',
+    historyActorVisitor: 'visitor',
+    historyActorSystem: 'system',
+    historyActorJob: 'job',
+    historyActorOnBehalf: 'on behalf',
+    historyOnBehalfBy: 'on behalf by',
+    historyUnknownActor: 'unknown',
+    historyUserFallback: 'user {{id}}',
+    historyFromVersion: 'from version {{version}}',
+    historyVia: 'via',
+    historyBy: 'by',
     nothingChanged: 'Nothing changed.',
     emptyCell: 'Empty',
 } as const;
@@ -665,42 +690,130 @@ export function planRestore(
     return { blockers, allowedFields, partial, nothing, canConfirm };
 }
 
+/** English defaults for revision operations (also `formList.historyOp*` i18n keys). */
 export const OPERATION_WORDS = {
-    create: 'Created',
-    update: 'Updated',
-    delete: 'Deleted',
-    restore: 'Restored',
-    baseline: 'Earlier state',
+    create: FORM_LIST_TEXT.historyOpCreate,
+    update: FORM_LIST_TEXT.historyOpUpdate,
+    delete: FORM_LIST_TEXT.historyOpDelete,
+    restore: FORM_LIST_TEXT.historyOpRestore,
+    baseline: FORM_LIST_TEXT.historyOpBaseline,
+    exclude: FORM_LIST_TEXT.historyOpExclude,
+    include: FORM_LIST_TEXT.historyOpInclude,
 } as const;
 
+/** English defaults for the write door (also `formList.historyDoor*` i18n keys). */
 export const SOURCE_WORDS = {
-    form: 'form',
-    admin: 'administration',
-    quick_action: 'quick action',
-    job: 'scheduled job',
-    import: 'import',
-    system: 'system',
-    plugin: 'plugin',
+    form: FORM_LIST_TEXT.historyDoorForm,
+    admin: FORM_LIST_TEXT.historyDoorAdmin,
+    quick_action: FORM_LIST_TEXT.historyDoorQuickAction,
+    job: FORM_LIST_TEXT.historyDoorJob,
+    import: FORM_LIST_TEXT.historyDoorImport,
+    system: FORM_LIST_TEXT.historyDoorSystem,
+    plugin: FORM_LIST_TEXT.historyDoorPlugin,
 } as const;
+
+/** English defaults for actor kind labels (also `formList.historyActor*` i18n keys). */
+export const ACTOR_KIND_WORDS = {
+    user: FORM_LIST_TEXT.historyActorUser,
+    visitor: FORM_LIST_TEXT.historyActorVisitor,
+    system: FORM_LIST_TEXT.historyActorSystem,
+    job: FORM_LIST_TEXT.historyActorJob,
+    on_behalf: FORM_LIST_TEXT.historyActorOnBehalf,
+} as const;
+
+export type TRevisionOperationKey = keyof typeof OPERATION_WORDS;
+export type TRevisionSourceKey = keyof typeof SOURCE_WORDS;
+export type TRevisionActorKindKey = keyof typeof ACTOR_KIND_WORDS;
 
 interface IRevisionLike {
-    operation: keyof typeof OPERATION_WORDS;
-    source: keyof typeof SOURCE_WORDS;
+    operation: TRevisionOperationKey | string;
+    source: TRevisionSourceKey | string;
+    actor_kind?: TRevisionActorKindKey | string | null;
     actor: { id: number; name: string | null } | null;
     impersonated_by: { id: number; name: string | null } | null;
     restored_from_version: number | null;
 }
 
-/** "Updated by Ada via form": who did what to a revision, in one line. */
-export function describeRevision(revision: IRevisionLike): string {
-    const actor = revision.actor?.name ?? (revision.actor ? `user ${revision.actor.id}` : 'unknown');
-    const by = revision.impersonated_by
-        ? `${actor} (by ${revision.impersonated_by.name ?? `user ${revision.impersonated_by.id}`})`
-        : actor;
-    const restored = revision.operation === 'restore' && revision.restored_from_version !== null
-        ? ` from version ${revision.restored_from_version}`
+/** Words `describeRevision` needs; pass the list's i18n map so doors and actors are translated. */
+export type TDescribeRevisionText = Pick<
+    TFormListText,
+    | 'historyOpCreate' | 'historyOpUpdate' | 'historyOpDelete' | 'historyOpRestore' | 'historyOpBaseline'
+    | 'historyOpExclude' | 'historyOpInclude'
+    | 'historyDoorForm' | 'historyDoorAdmin' | 'historyDoorQuickAction' | 'historyDoorJob'
+    | 'historyDoorImport' | 'historyDoorSystem' | 'historyDoorPlugin'
+    | 'historyActorUser' | 'historyActorVisitor' | 'historyActorSystem' | 'historyActorJob' | 'historyActorOnBehalf'
+    | 'historyOnBehalfBy' | 'historyUnknownActor' | 'historyUserFallback' | 'historyFromVersion' | 'historyVia' | 'historyBy'
+>;
+
+function operationWord(operation: string, text: TDescribeRevisionText): string {
+    const map: Record<string, string> = {
+        create: text.historyOpCreate,
+        update: text.historyOpUpdate,
+        delete: text.historyOpDelete,
+        restore: text.historyOpRestore,
+        baseline: text.historyOpBaseline,
+        exclude: text.historyOpExclude,
+        include: text.historyOpInclude,
+    };
+    return map[operation] ?? OPERATION_WORDS[operation as TRevisionOperationKey] ?? operation;
+}
+
+function sourceWord(source: string, text: TDescribeRevisionText): string {
+    const map: Record<string, string> = {
+        form: text.historyDoorForm,
+        admin: text.historyDoorAdmin,
+        quick_action: text.historyDoorQuickAction,
+        job: text.historyDoorJob,
+        import: text.historyDoorImport,
+        system: text.historyDoorSystem,
+        plugin: text.historyDoorPlugin,
+    };
+    return map[source] ?? SOURCE_WORDS[source as TRevisionSourceKey] ?? source;
+}
+
+function actorName(
+    actor: { id: number; name: string | null } | null,
+    text: TDescribeRevisionText,
+): string {
+    if (actor === null) {
+        return text.historyUnknownActor;
+    }
+    if (actor.name !== null && actor.name !== '') {
+        return actor.name;
+    }
+    return text.historyUserFallback.replace('{{id}}', String(actor.id));
+}
+
+/**
+ * "Updated by Ada via form" / "Updated on behalf by Ada via form": who did
+ * what to a revision, in one line. Door and actor words come from `text`
+ * (i18n); English defaults when none is given.
+ */
+export function describeRevision(
+    revision: IRevisionLike,
+    text: TDescribeRevisionText = FORM_LIST_TEXT,
+): string {
+    const actor = actorName(revision.actor, text);
+    const impersonator = revision.impersonated_by
+        ? ` (${text.historyBy} ${actorName(revision.impersonated_by, text)})`
         : '';
-    return `${OPERATION_WORDS[revision.operation]}${restored} by ${by} via ${SOURCE_WORDS[revision.source]}`;
+    const restored = revision.operation === 'restore' && revision.restored_from_version !== null
+        ? ` ${text.historyFromVersion.replace('{{version}}', String(revision.restored_from_version))}`
+        : '';
+    const op = `${operationWord(revision.operation, text)}${restored}`;
+    const door = `${text.historyVia} ${sourceWord(revision.source, text)}`;
+    // On behalf: "Updated on behalf by Ada via form" (actor = interviewer).
+    if (revision.actor_kind === 'on_behalf') {
+        return `${op} ${text.historyOnBehalfBy} ${actor}${impersonator} ${door}`;
+    }
+    const kindNote = revision.actor_kind && revision.actor_kind !== 'user'
+        ? ` [${ACTOR_KIND_WORDS[revision.actor_kind as TRevisionActorKindKey]
+            ?? (revision.actor_kind === 'visitor' ? text.historyActorVisitor
+                : revision.actor_kind === 'system' ? text.historyActorSystem
+                    : revision.actor_kind === 'job' ? text.historyActorJob
+                        : revision.actor_kind)}]`
+        : '';
+    return `${op} ${text.historyBy} ${actor}${impersonator}${kindNote} ${door}`;
 }
 
 /** Toggle a version in the two-version comparison pick: the last two picked stay. */

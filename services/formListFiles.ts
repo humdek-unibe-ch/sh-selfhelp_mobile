@@ -14,6 +14,7 @@ SPDX-License-Identifier: MPL-2.0
  * `node --test` covers the exact request.
  */
 import { ENDPOINTS } from '@selfhelp/shared';
+import i18n from 'i18next';
 
 /** Which file of which version is wanted. */
 export interface IHistoricalFileTarget {
@@ -123,16 +124,36 @@ export function historicalFileFailure(error: unknown): THistoricalFileFailure {
     return 'failed';
 }
 
-/** Same visitor-facing lines FormList history shows when a file download fails. */
+/**
+ * Same visitor-facing lines FormList history shows when a file download fails
+ * (`formList.historyDownload*`). Kept as English defaults for tests and for
+ * callers that have no i18n yet; prefer {@link messageForFileDownloadFailure}.
+ */
 export const FILE_DOWNLOAD_FAILURE_MESSAGES = {
     denied: 'You may not download this file.',
     gone: 'This file is no longer available.',
     failed: 'This file could not be downloaded. Try again.',
 } as const;
 
-/** Message for a failed current-file or historical-file download (pure; Alert uses it). */
+const FAILURE_I18N_KEYS = {
+    denied: 'formList.historyDownloadDenied',
+    gone: 'formList.historyDownloadGone',
+    failed: 'formList.historyDownloadFailed',
+} as const;
+
+/**
+ * Message for a failed current-file or historical-file download. Routes through
+ * the same `formList.historyDownload*` i18n keys FormList history uses (F181).
+ * Falls back to the English defaults when i18n is not ready (unit tests, boot).
+ */
 export function messageForFileDownloadFailure(error: unknown): string {
-    return FILE_DOWNLOAD_FAILURE_MESSAGES[historicalFileFailure(error)];
+    const kind = historicalFileFailure(error);
+    const fallback = FILE_DOWNLOAD_FAILURE_MESSAGES[kind];
+    if (!i18n.isInitialized) {
+        return fallback;
+    }
+    const translated = i18n.t(FAILURE_I18N_KEYS[kind], { defaultValue: fallback });
+    return typeof translated === 'string' && translated !== '' ? translated : fallback;
 }
 
 /** The versions the two sides of a change belong to. `null`: there is no such version (nothing came before the first). */
