@@ -114,6 +114,10 @@ function multipartParts(
     if (payload.preview === true) {
         parts.push({ name: 'preview', value: '1' });
     }
+    // On-behalf writes name the participant as text (C6); never as a form field.
+    if (payload.on_behalf_of_user_id !== undefined) {
+        parts.push({ name: 'on_behalf_of_user_id', value: String(payload.on_behalf_of_user_id) });
+    }
 
     return parts;
 }
