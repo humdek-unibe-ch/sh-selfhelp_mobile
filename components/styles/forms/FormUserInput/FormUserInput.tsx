@@ -18,6 +18,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import {
     colorToHex,
     flattenFormRecordPrefillValues,
@@ -30,6 +31,7 @@ import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
 
 import { FormContext } from '../FormContext';
@@ -37,7 +39,23 @@ import { useFormListForm } from '../FormListFormContext';
 import { collectFormFields } from '../formFields';
 import type { IFormBaseProps } from './FormUserInput.types';
 import { useFormController } from './FormUserInput.hooks';
+import { OnBehalfPicker } from './OnBehalfPicker';
 import { styles } from './FormUserInput.styles';
+
+const ON_BEHALF_PERMISSION = 'form.on_behalf';
+
+const ON_BEHALF_LABEL_DEFAULTS = {
+    title: 'Fill in for',
+    search: 'Search participants',
+    clear: 'Clear selection',
+    self: 'Myself',
+    empty: 'No managed participants match.',
+    loadFailed: 'The participant list could not be loaded.',
+    previous: 'Previous',
+    next: 'Next',
+    close: 'Close',
+    pick: 'Choose a participant',
+} as const;
 
 /** Maps the shared size token to RN padding + font size. */
 const SIZE_PADDING: Record<string, { v: number; h: number; font: number }> = {
@@ -87,7 +105,26 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
     const confirmSubmit = readBooleanField(section, 'confirm_submit', false);
     const confirmMessage = useInterpolatedField(section, 'confirm_message', values) || 'Are you sure you want to submit?';
     const [confirmOpen, setConfirmOpen] = useState(false);
+    const [onBehalfOfUserId, setOnBehalfOfUserId] = useState<number | null>(null);
     const colors = useAppColors();
+    const { t } = useTranslation();
+    const permissions = useAuthStore((s) => s.user?.permissions);
+    const allowOnBehalf = readBooleanField(section, 'allow_on_behalf', false);
+    const canOnBehalf = allowOnBehalf
+        && Array.isArray(permissions)
+        && permissions.includes(ON_BEHALF_PERMISSION);
+    const onBehalfLabels = useMemo(() => ({
+        title: t('formList.onBehalfTitle', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.title }),
+        search: t('formList.onBehalfSearch', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.search }),
+        clear: t('formList.onBehalfClear', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.clear }),
+        self: t('formList.onBehalfSelf', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.self }),
+        empty: t('formList.onBehalfEmpty', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.empty }),
+        loadFailed: t('formList.onBehalfLoadFailed', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.loadFailed }),
+        previous: t('formList.previous', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.previous }),
+        next: t('formList.next', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.next }),
+        close: t('formList.close', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.close }),
+        pick: t('formList.onBehalfPick', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.pick }),
+    }), [t]);
 
     // RF-21 — shared button knobs (same fields the web Mantine form reads).
     // The authored value is a Mantine token (the seed default is `blue`), so it
@@ -181,6 +218,7 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
         ajax,
         fields,
         listForm,
+        onBehalfOfUserId: canOnBehalf ? onBehalfOfUserId : null,
     });
 
     const pad = SIZE_PADDING[size] ?? SIZE_PADDING.sm;
@@ -254,6 +292,14 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
                         <Text style={{ fontSize: 14, color: colors.textMuted }}>{formDescription}</Text>
                     ) : null}
                 </View>
+            ) : null}
+
+            {canOnBehalf ? (
+                <OnBehalfPicker
+                    value={onBehalfOfUserId}
+                    onChange={setOnBehalfOfUserId}
+                    labels={onBehalfLabels}
+                />
             ) : null}
 
             <FormContext.Provider value={ctx}>

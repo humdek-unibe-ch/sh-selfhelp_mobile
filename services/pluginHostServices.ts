@@ -49,6 +49,7 @@ import { ensureCameraPermission, ensureMicrophonePermission } from '@/native/per
 import { getApiClient } from '@/services/apiClient';
 import { debugLogger } from '@/services/debugLogger';
 import { toFormData, type TMultipartPart } from '@/services/formRequests';
+import { searchManagedUsers } from '@/services/managedUsersService';
 import {
     ABSOLUTE_URL_ERROR,
     hostFailure,
@@ -224,6 +225,10 @@ export function createMobileHostServices(): IMobileHostServices {
         requestPermission,
         openAppSettings,
         getPluginStorage: (pluginId) => createPluginStorage(AsyncStorage, pluginStorageContext, pluginId),
+        // Plugin API 0.3.0 / C6: same shape as GET /users/managed.
+        users: {
+            searchManaged: (params) => searchManagedUsers(params ?? {}),
+        },
     };
 }
 
