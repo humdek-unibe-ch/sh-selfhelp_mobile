@@ -29,6 +29,10 @@ SPDX-License-Identifier: MPL-2.0
  * with the other caches on logout). The rules behind them are pure and tested
  * in `pluginHostBridge.ts` and `pluginStorage.ts`; this file wires the HTTP
  * client, the file system and the permission libraries into them.
+ *
+ * `ui` (C35) hands plugins the app's active adapter set, the same components the
+ * core styles render with, so a plugin's native chrome gets HeroUI and the app's
+ * light/dark theme.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -45,6 +49,7 @@ import {
 } from '@selfhelp/shared/plugin-sdk';
 
 import { navigateToPage } from '@/components/shell/usePageNavigation';
+import { adapters } from '@/components/ui/adapters';
 import { ensureCameraPermission, ensureMicrophonePermission } from '@/native/permissions';
 import { getApiClient } from '@/services/apiClient';
 import { debugLogger } from '@/services/debugLogger';
@@ -230,6 +235,7 @@ export function createMobileHostServices(): IMobileHostServices {
         users: {
             searchManaged: (params) => searchManagedUsers(params ?? {}),
         },
+        ui: adapters,
     };
 }
 

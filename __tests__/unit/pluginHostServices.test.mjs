@@ -81,6 +81,8 @@ test('host shared package exposes the mobile host-services bridge at 0.4.0', asy
         users: {
             searchManaged: async () => ({ items: [], total: 0, page: 1, page_size: 20 }),
         },
+        // C35: the app's UI adapters.
+        ui: { MobileButton: () => null, MobileText: () => null, MobileCard: () => null },
     };
     setMobileHostServices(fake);
     assert.equal(getMobileHostServices(), fake);
@@ -96,8 +98,20 @@ test('host shared package exposes the mobile host-services bridge at 0.4.0', asy
         { items: [], total: 0, page: 1, page_size: 20 },
     );
     assert.equal(await getMobileHostServices().requestPermission('microphone'), 'granted');
+    for (const name of ['MobileButton', 'MobileText', 'MobileCard']) {
+        assert.equal(typeof getMobileHostServices().ui?.[name], 'function', name);
+    }
     setMobileHostServices(null);
     assert.equal(getMobileHostServices(), null);
+});
+
+test('the app hands plugins its active UI adapters as host.ui so plugin chrome gets HeroUI and the app theme', () => {
+    // The app wiring cannot load under node (heroui-native, Expo), so the wiring is checked in the source:
+    // `ui` is the same composed adapter set core styles import from the adapter seam.
+    const source = readFileSync(fileURLToPath(new URL('../../services/pluginHostServices.ts', import.meta.url)), 'utf-8');
+    assert.match(source, /import \{ adapters \} from '@\/components\/ui\/adapters';/);
+    const factory = source.slice(source.indexOf('export function createMobileHostServices'));
+    assert.match(factory, /ui: adapters,/);
 });
 
 test('web-preview snapshot bundles SurveyJS at the WebView renderer contract', () => {
