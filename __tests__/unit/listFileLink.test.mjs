@@ -77,19 +77,20 @@ test('InlineText catches a failed list-file download and shows the history failu
     assert.match(source, /catch\s*\(/);
 });
 
-test('messageForFileDownloadFailure matches FormList history wording', async () => {
-    const { messageForFileDownloadFailure, historicalFileFailure } = await import(
+test('messageForFileDownloadFailure matches FormList history wording (F181 i18n keys)', async () => {
+    const { messageForFileDownloadFailure, historicalFileFailure, FILE_DOWNLOAD_FAILURE_MESSAGES } = await import(
         '../../services/formListFiles.ts'
     );
+    const source = readFileSync(join(here, '../../services/formListFiles.ts'), 'utf8');
+    assert.match(source, /formList\.historyDownloadDenied/);
+    assert.match(source, /formList\.historyDownloadGone/);
+    assert.match(source, /formList\.historyDownloadFailed/);
     assert.equal(historicalFileFailure({ response: { status: 403 } }), 'denied');
     assert.equal(historicalFileFailure({ response: { status: 404 } }), 'gone');
     assert.equal(historicalFileFailure({ response: { status: 500 } }), 'failed');
-    assert.equal(messageForFileDownloadFailure({ response: { status: 403 } }), 'You may not download this file.');
-    assert.equal(messageForFileDownloadFailure({ response: { status: 404 } }), 'This file is no longer available.');
-    assert.equal(
-        messageForFileDownloadFailure({ response: { status: 500 } }),
-        'This file could not be downloaded. Try again.',
-    );
+    assert.equal(messageForFileDownloadFailure({ response: { status: 403 } }), FILE_DOWNLOAD_FAILURE_MESSAGES.denied);
+    assert.equal(messageForFileDownloadFailure({ response: { status: 404 } }), FILE_DOWNLOAD_FAILURE_MESSAGES.gone);
+    assert.equal(messageForFileDownloadFailure({ response: { status: 500 } }), FILE_DOWNLOAD_FAILURE_MESSAGES.failed);
 });
 
 test('formListFileDownload exports downloadCurrentFile into the shared cache folder', () => {

@@ -185,7 +185,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                         </View>
                                     ) : null}
                                 </View>
-                                <ListText palette={palette}>{describeRevision(revision)}</ListText>
+                                <ListText palette={palette}>{describeRevision(revision, text)}</ListText>
                                 <ListText palette={palette} muted size={13}>{describePair(revision)}</ListText>
                             </View>
                         </View>

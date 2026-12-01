@@ -77,6 +77,10 @@ test('host shared package exposes the mobile host-services bridge at 0.4.0', asy
             removeItem: async () => undefined,
             clear: async () => undefined,
         }),
+        // Plugin API 0.3.0 / C6.
+        users: {
+            searchManaged: async () => ({ items: [], total: 0, page: 1, page_size: 20 }),
+        },
     };
     setMobileHostServices(fake);
     assert.equal(getMobileHostServices(), fake);
@@ -86,6 +90,11 @@ test('host shared package exposes the mobile host-services bridge at 0.4.0', asy
     for (const name of ['upload', 'requestPermission', 'openAppSettings', 'getPluginStorage']) {
         assert.equal(typeof getMobileHostServices()[name], 'function', name);
     }
+    assert.equal(typeof getMobileHostServices().users?.searchManaged, 'function');
+    assert.deepEqual(
+        await getMobileHostServices().users.searchManaged({ search: 'x' }),
+        { items: [], total: 0, page: 1, page_size: 20 },
+    );
     assert.equal(await getMobileHostServices().requestPermission('microphone'), 'granted');
     setMobileHostServices(null);
     assert.equal(getMobileHostServices(), null);

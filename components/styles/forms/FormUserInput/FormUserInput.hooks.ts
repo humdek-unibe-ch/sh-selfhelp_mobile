@@ -56,6 +56,11 @@ interface IUseFormControllerArgs {
     fields?: readonly IFormFieldInfo[];
     /** The list that draws this form, when it is the inline form of one. */
     listForm?: IFormListFormContext | null;
+    /**
+     * Participant this write is for (contract C6). Sent as `on_behalf_of_user_id`
+     * when set; omitted when writing as oneself.
+     */
+    onBehalfOfUserId?: number | null;
 }
 
 const NO_FIELDS: readonly IFormFieldInfo[] = [];
@@ -86,6 +91,7 @@ export function useFormController(args: IUseFormControllerArgs): {
         ajax,
         fields = NO_FIELDS,
         listForm = null,
+        onBehalfOfUserId = null,
     } = args;
 
     const hydrationKey = `${sectionId}:${existingRecordId ?? 'create'}`;
@@ -269,6 +275,7 @@ export function useFormController(args: IUseFormControllerArgs): {
             page_id: pageId,
             form_data: buildFormData(submitted, fields, insideList),
             ...(preview ? { preview: true } : {}),
+            ...(onBehalfOfUserId !== null ? { on_behalf_of_user_id: onBehalfOfUserId } : {}),
         };
 
         let result: TFormResult;
@@ -358,6 +365,7 @@ export function useFormController(args: IUseFormControllerArgs): {
         insideList,
         isLog,
         listExpectedVersion,
+        onBehalfOfUserId,
         onListSaved,
         onListStale,
         pageId,

@@ -16,6 +16,23 @@ SPDX-License-Identifier: MPL-2.0
   once the pages list had loaded, before the menu. It now waits for both
   (`opensAsOffMenuModal`) and routes full-screen meanwhile.
 
+## 0.2.0
+
+**December revision rework** (task `2026-11-27-december-revision-rework`, part 7;
+pins `@selfhelp/shared` **1.32.0**, pairs with core **0.2.0**):
+
+- On-behalf form writes (contract C6): a form with `allow_on_behalf` shows a
+  participant picker (search + paging over `GET /users/managed`) when the
+  caller holds `form.on_behalf`; save sends `on_behalf_of_user_id` on JSON and
+  multipart (`form-record`, `form-log`, and the list-as-form).
+- Record history names actor kind and "on behalf by"; door and actor words go
+  through the same `formList.*` i18n keys as the rest of the list chrome.
+- Plugin host bridge implements `users.searchManaged` with the C6 shape
+  (plugin API 0.3.0).
+- F181: list-file download failures in the `text` style use the same
+  `formList.historyDownload*` i18n keys as FormList history.
+- `release-manifest.json` `supports.core` raised to `>=0.2.0 <0.3.0`.
+
 ## 0.1.41
 
 **Plugin resource hooks** (task `2026-11-25-plugin-resource-hooks`, part 5;
