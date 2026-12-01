@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
 - Fixed: `host.upload` (C27) lost its text fields on web (Expo web, CMS mobile
   preview): without a `Content-Type` the API client's JSON default serialized
   the `FormData`. `sendMultipart` now sends `multipart/form-data` on every
-  platform, as the form writes do (F435).
+  platform, as the form writes do (F439).
 
 - Fixed: a page on the mobile menu opened by URL (a link, a refresh, a deep
   link) sometimes appeared as a modal sheet over home: the off-menu decision ran
