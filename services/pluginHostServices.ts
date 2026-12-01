@@ -163,8 +163,9 @@ async function toWebFormData(parts: readonly TMultipartPart[]): Promise<FormData
 async function sendMultipart(call: IUploadCall): Promise<{ status: number; data: unknown }> {
     const isWeb = Platform.OS === 'web';
     const data = isWeb ? await toWebFormData(call.parts) : toFormData(call.parts);
-    // The browser adds the boundary itself; the native stack needs the type (as the form writes do).
-    const headers = isWeb ? { ...call.headers } : { ...call.headers, 'Content-Type': 'multipart/form-data' };
+    // Without the type the client's JSON default would serialize the FormData; on web axios keeps it as
+    // FormData and the browser adds the boundary (as the form writes in `formsService.ts` do).
+    const headers = { ...call.headers, 'Content-Type': 'multipart/form-data' };
     const resp = await getApiClient().request({
         url: call.path,
         method: call.method,
