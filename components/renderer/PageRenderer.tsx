@@ -12,7 +12,9 @@ import { useMemo, useState } from 'react';
 import { ScrollView } from 'react-native';
 import type { IPageContent, IPageSectionWithFields } from '@selfhelp/shared';
 
+import { useAppColors } from '@/hooks/useAppColors';
 import { useLanguageStore } from '@/stores/languageStore';
+import { pageValues } from './pageValues';
 import { BasicStyle } from './BasicStyle';
 import { PageDirtyRegistryContext, VanishedSectionNotice, VanishedSectionsContext } from './VanishedSections';
 import {
@@ -30,21 +32,12 @@ interface IPageRendererProps {
 
 export function PageRenderer({ page }: IPageRendererProps): React.ReactElement {
     const locale = useLanguageStore((s) => s.locale);
+    const { isDark } = useAppColors();
 
-    const values = useMemo<Record<string, unknown>>(() => {
-        return {
-            // `page_id` is consumed by renderers that must tell the backend which
-            // CMS page they belong to (e.g. `register` posts it so the server can
-            // locate the register section + open_registration policy). It is not a
-            // user-facing `{{interpolation}}` token.
-            page_id: page.id,
-            page_keyword: page.keyword,
-            language: locale ?? 'en',
-            // The declared route parameters of this page (`/team/{record_id}` -> { record_id: '3' }): a form list
-            // repeats them in its request, because the layout of a record can read `{{route.record_id}}`.
-            page_route_params: page.route_params ?? null,
-        };
-    }, [page.id, page.keyword, page.route_params, locale]);
+    const values = useMemo(
+        () => pageValues({ id: page.id, keyword: page.keyword, route_params: page.route_params }, locale, isDark),
+        [page.id, page.keyword, page.route_params, locale, isDark],
+    );
 
     // The forms of the page report their unsaved state here. When the page is read again (a live change) and a
     // section whose form has unsaved input is gone, a notice takes its place instead of it vanishing silently.
