@@ -6,6 +6,9 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Changed: pins `@selfhelp/shared` **1.33.0** (the typed plugin `page`, `host.ui`,
+  `IMobilePluginStyleProps`, the upload and storage limits, mobile renderer `0.5.0`).
+
 - Changed: the app advertises mobile renderer `0.5.0` (`selfhelp.plugins.mobile.lock.json`,
   `web-preview/preview-plugins.json`), the `@selfhelp/shared` `MOBILE_RENDERER_VERSION` for the typed `page`
   and `host.ui` below, so a plugin that relies on them can declare `compatibility.mobile` `>=0.5.0`.
