@@ -6,6 +6,10 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Changed: the app advertises mobile renderer `0.5.0` (`selfhelp.plugins.mobile.lock.json`,
+  `web-preview/preview-plugins.json`), the `@selfhelp/shared` `MOBILE_RENDERER_VERSION` for the typed `page`
+  and `host.ui` below, so a plugin that relies on them can declare `compatibility.mobile` `>=0.5.0`.
+
 - Fixed: muted text (`MobileText` `emphasis="muted"`) was black and nearly
   invisible in dark mode: it used `text-muted-foreground`, which HeroUI Native
   does not define. It now uses HeroUI's `muted` colour (light and dark); a test

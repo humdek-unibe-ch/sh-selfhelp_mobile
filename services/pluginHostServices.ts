@@ -26,8 +26,9 @@ SPDX-License-Identifier: MPL-2.0
  * `request`), `requestPermission` and `openAppSettings` (only the app asks the
  * system for microphone and camera access; a plugin in a WebView cannot) and
  * `getPluginStorage` (a small device store per server, user and plugin, emptied
- * with the other caches on logout). The rules behind them are pure and tested
- * in `pluginHostBridge.ts` and `pluginStorage.ts`; this file wires the HTTP
+ * with the other caches on logout). Renderer 0.5.0 adds `ui` (below). The rules
+ * behind them are pure and tested in `pluginHostBridge.ts` and `pluginStorage.ts`;
+ * this file wires the HTTP
  * client, the file system and the permission libraries into them.
  *
  * `ui` (C35) hands plugins the app's active adapter set, the same components the
