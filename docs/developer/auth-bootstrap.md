@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-11-11.
+Last verified: 2026-12-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Boot Order
@@ -104,7 +104,9 @@ On reload or restart:
 
 All API requests go through `services/apiClient.ts`:
 
-- `X-Client-Type: mobile` is attached on every request.
+- `X-Client-Type: mobile` and `X-Client-Version` (the JS release from
+  `package.json`) are attached on every request through
+  `buildMobileClientHeaders()`.
 - `Authorization: Bearer <accessToken>` is attached when an in-memory
   access token exists.
 - A `401` response runs the request once more after
@@ -113,6 +115,20 @@ All API requests go through `services/apiClient.ts`:
 - Several parallel 401s collapse into a single refresh because of the
   `inFlight` singleton.
 - Credential rejection clears the auth session once.
+- A `426 client_update_required` enters the blocking update-required
+  state once (no retry). The root layout then shows
+  `ClientUpdateRequiredScreen` over splash and the auth gate. Soft
+  updates use the `X-Client-Update: available` reply header and one
+  `GET /client-version` per app start for the dismissible banner.
+  Every label on those screens (title, body, checking text, store and
+  dismiss / try-again buttons) comes from the nested `texts` object of
+  the 426 body or `/client-version` answer. Editors write and translate
+  them on the `sh-mobile-config` ("Mobile app") settings page. The app
+  keeps English copies only as a per-key fallback when a text is missing
+  or empty.
+- Logout (`authService.logout`) and a server switch (server picker)
+  call `clearClientUpdateState()` so both the blocking state and the
+  soft hint are cleared for the next backend.
 
 ## Asset Requests (Images, Video, Audio)
 

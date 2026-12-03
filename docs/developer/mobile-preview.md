@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Mobile developers, technical operators, build maintainers.
 Status: active.
 Applies to: SelfHelp2 Expo/React Native mobile app (`sh-selfhelp_mobile`) `>=0.1.20`.
-Last verified: 2026-12-01 (off-menu modal decision); the rest 2026-11-11.
+Last verified: 2026-12-03 (client version header); 2026-12-01 (off-menu modal decision); the rest 2026-11-11.
 Source of truth: `index.js`, `config/webPreviewBoot.ts`, `config/webPreviewContract.ts`, `config/webPreviewSession.ts`, `config/webPreview.ts`, `app/_layout.tsx`, `providers/I18nProvider.tsx`, `components/shell/LanguageSwitcher.tsx`, `components/shell/PageModalHost.tsx`, `components/shell/usePageNavigation.ts`, `components/preview/PreviewSyncBridge.tsx`, `components/preview/PreviewDraftBanner.tsx`, `components/dev/PhoneFrame.tsx`, `services/previewBridgeState.ts`, `services/previewPreferenceSync.ts`, `stores/pageModalStore.ts`, `components/shell/navigationUtils.ts`, `web-preview/server.mjs`, `web-preview/preview-plugins.json`, `web-preview/Dockerfile`, `scripts/plugins-sync.mjs`, `components/renderer/OpenOnWebFallback.tsx`, `.github/workflows/web-preview-release.yml`.
 
 The **mobile preview** is the Expo app built as a **web export** and served as a
@@ -29,6 +29,10 @@ iframe and is cleared automatically with the browser tab.
 > ("Mobile-preview updates") and operator/domains-and-ports.md ("How the address
 > is wired"). Cross-repo version contract:
 > [`sh-selfhelp_backend` → developer/cross-repo-compatibility-matrix.md](../../../sh-selfhelp_backend/docs/developer/cross-repo-compatibility-matrix.md).
+
+The preview image is built from the same release as the native app, so it
+sends `X-Client-Version` with every backend call and needs no exemption from
+the mobile version check.
 
 ## 1. Build mode
 

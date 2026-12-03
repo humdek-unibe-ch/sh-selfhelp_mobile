@@ -6,6 +6,17 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Added: mobile app version check (F424). Every backend request sends
+  `X-Client-Version` (the JS release from `package.json`) next to
+  `X-Client-Type: mobile`. A `426 client_update_required` shows a blocking
+  screen that tries an over-the-air update first, then the store link and
+  try-again. Soft updates use `X-Client-Update: available` and one
+  dismissible banner per app start. All update-screen and hint labels come
+  from `sh-mobile-config` via the nested `texts` payload (English fallbacks
+  only when a key is missing). Pins `@selfhelp/shared` **1.35.0**.
+  `app.config.ts` takes `version` from `package.json` and uses
+  `runtimeVersion: { policy: 'fingerprint' }`.
+
 - Changed: pins `@selfhelp/shared` **1.33.0** (the typed plugin `page`, `host.ui`,
   `IMobilePluginStyleProps`, the upload and storage limits, mobile renderer `0.5.0`).
 

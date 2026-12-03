@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Operators and deployers.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-06-03.
+Last verified: 2026-12-03.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
 Cloud builds use **EAS Build**. Profiles live in `eas.json`.
@@ -48,8 +48,9 @@ Both expect `eas.json -> submit` blocks per instance. Set:
 
 ## Versioning
 
-- `version` (semver) is in `app.config.ts` — bump for store releases.
-- `runtimeVersion: { policy: 'appVersion' }` so OTA updates only target binaries with the matching marketing version.
+- The app release version lives only in `package.json`. `app.config.ts` reads that value for Expo's `version` field and the JS bundle sends it as `X-Client-Version`.
+- `runtimeVersion: { policy: 'fingerprint' }` so an over-the-air update can move a built binary to a newer JS release while native code is unchanged. A fingerprint change (native modules, app config that affects the native project) still needs a new store build.
+- Production instance profiles may set `APP_STORE_URL`, or per-platform `APP_STORE_URL_IOS` / `APP_STORE_URL_ANDROID`. The runtime picks the platform URL (then the shared one) for the update-required screen and the soft-update banner. Dev, preview and the shared app have no store URL.
 
 ## OTA (EAS Update)
 
