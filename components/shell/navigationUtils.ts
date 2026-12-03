@@ -120,6 +120,22 @@ export function isKeywordOnResolvedMobileMenu(
     return isOnAnyMobileMenuFromPayload(navigation, pageId);
 }
 
+/**
+ * Whether a page opened by URL goes into the page modal: only an off-menu page,
+ * and only once both the pages and the menu are known. While either is still
+ * loading the page routes full-screen, so a menu page is never trapped in a modal.
+ */
+export function opensAsOffMenuModal(
+    pages: IPageItem[] | null | undefined,
+    keyword: string | undefined,
+    navigation: INavigationPayload | null | undefined,
+): boolean {
+    if (!keyword || pages == null || navigation == null) {
+        return false;
+    }
+    return !isKeywordOnResolvedMobileMenu(pages, keyword, navigation);
+}
+
 /** Query parameters of a link or of a route: only text, the first value of a repeated key. */
 export function stringParams(value: Readonly<Record<string, unknown>> | null | undefined): Record<string, string> {
     const params: Record<string, string> = {};

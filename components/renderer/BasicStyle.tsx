@@ -29,6 +29,7 @@ import { styleImpls } from '@/components/styles';
 import { registeredPluginStyleImpls, registeredPluginStyleOwners } from '@/components/styles/registered';
 import { UnknownStyle } from './UnknownStyle';
 import { OpenOnWebFallback } from './OpenOnWebFallback';
+import { PluginStyleHost } from './PluginStyleHost';
 import type { IStyleProps } from './types';
 
 export function BasicStyle({ section, values }: IStyleProps): React.ReactElement | null {
@@ -60,7 +61,7 @@ export function BasicStyle({ section, values }: IStyleProps): React.ReactElement
     if (PluginImpl) {
         return (
             <DebugWrapper section={section}>
-                <PluginImpl section={section} values={values} />
+                <PluginStyleHost component={PluginImpl} section={section} values={values} />
             </DebugWrapper>
         );
     }

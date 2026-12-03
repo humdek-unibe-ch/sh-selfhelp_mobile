@@ -8,7 +8,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ErrorScreen } from '@/components/feedback/ErrorScreen';
 import { LoadingScreen } from '@/components/feedback/LoadingScreen';
 import { CmsPageScreen } from '@/components/renderer/CmsPageScreen';
-import { isKeywordOnResolvedMobileMenu, stringParams } from '@/components/shell/navigationUtils';
+import { opensAsOffMenuModal, stringParams } from '@/components/shell/navigationUtils';
 import { getWebPreviewRuntime } from '@/config/webPreview';
 import { useNavigation } from '@/hooks/useNavigation';
 import { usePages } from '@/hooks/usePages';
@@ -34,10 +34,9 @@ export default function PageByKeywordScreen(): React.ReactElement | null {
     const handledRef = useRef(false);
 
     const inPreviewShell = getWebPreviewRuntime().params.previewShell === true;
-    // Until the menu loads we treat the page as on-menu (route full-screen) so a
-    // real menu link is never trapped behind a modal — matching `usePageNavigation`.
-    const offMenu =
-        !inPreviewShell && !!keyword && pages != null && !isKeywordOnResolvedMobileMenu(pages, keyword, navigation);
+    // Until the pages and the menu are loaded we treat the page as on-menu (route
+    // full-screen) so a real menu link is never trapped behind a modal.
+    const offMenu = !inPreviewShell && opensAsOffMenuModal(pages, keyword, navigation);
 
     useEffect(() => {
         if (handledRef.current || !offMenu) return;
