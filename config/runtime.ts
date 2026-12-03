@@ -10,6 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 
 interface IExtra {
     instanceSlug: string;
@@ -22,9 +23,23 @@ interface IExtra {
     webPreviewBaseUrl: string;
     /** Web frontend origin for open-on-web fallbacks (null → derive at runtime). */
     webFrontendOrigin: string | null;
+    /** Shared store URL (optional; production instance builds). */
+    storeUrl: string | null;
+    storeUrlIos: string | null;
+    storeUrlAndroid: string | null;
 }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as Partial<IExtra>;
+
+function resolveStoreUrl(): string | null {
+    if (Platform.OS === 'ios' && extra.storeUrlIos) {
+        return extra.storeUrlIos;
+    }
+    if (Platform.OS === 'android' && extra.storeUrlAndroid) {
+        return extra.storeUrlAndroid;
+    }
+    return extra.storeUrl ?? extra.storeUrlIos ?? extra.storeUrlAndroid ?? null;
+}
 
 export const runtimeConfig = {
     instanceSlug: extra.instanceSlug ?? 'dev',
@@ -34,6 +49,7 @@ export const runtimeConfig = {
     webPreviewEnabled: extra.webPreviewEnabled ?? false,
     webPreviewBaseUrl: extra.webPreviewBaseUrl ?? '/mobile-preview',
     webFrontendOrigin: extra.webFrontendOrigin ?? null,
+    storeUrl: resolveStoreUrl(),
 };
 
 export type TRuntimeConfig = typeof runtimeConfig;

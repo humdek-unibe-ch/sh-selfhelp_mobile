@@ -48,7 +48,9 @@
                 "APP_BUNDLE_ID": "com.selfhelp.tpf",
                 "APP_PACKAGE_NAME": "com.selfhelp.tpf",
                 "APP_SCHEME": "selfhelp-tpf",
-                "APP_UNIVERSAL_LINK_DOMAIN": "tpf.example.com"
+                "APP_UNIVERSAL_LINK_DOMAIN": "tpf.example.com",
+                "APP_STORE_URL_IOS": "https://apps.apple.com/app/idPLACEHOLDER",
+                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=com.selfhelp.tpf"
             }
         },
         "production-unibe": {
@@ -61,7 +63,9 @@
                 "APP_BUNDLE_ID": "ch.unibe.selfhelp",
                 "APP_PACKAGE_NAME": "ch.unibe.selfhelp",
                 "APP_SCHEME": "selfhelp-unibe",
-                "APP_UNIVERSAL_LINK_DOMAIN": "selfhelp.unibe.ch"
+                "APP_UNIVERSAL_LINK_DOMAIN": "selfhelp.unibe.ch",
+                "APP_STORE_URL_IOS": "https://apps.apple.com/app/idPLACEHOLDER",
+                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=ch.unibe.selfhelp"
             }
         }
     },
