@@ -11,6 +11,7 @@ import { DEFAULT_DEV_SERVERS } from '@/config/dev-servers';
 import { runtimeConfig } from '@/config/runtime';
 import { SECURE_STORE_KEYS } from '@/constants/secureStore';
 import { secureStore } from '@/services/secureStore';
+import { clearClientUpdateState } from '@/services/clientUpdate';
 import { clearAuthSession } from '@/services/sessionService';
 import {
     canonicalizeLoopbackHost,
@@ -94,6 +95,7 @@ export default function ServerPicker(): React.ReactElement {
         }
 
         await clearAuthSession({ clearQueries: true, resetBootstrap: true, reason: 'server-switch' });
+        clearClientUpdateState();
         await secureStore.set(SECURE_STORE_KEYS.SERVER_URL, normalized);
         setServerUrl(normalized);
         router.replace(redirect && redirect !== '/server-picker' ? redirect : '/');

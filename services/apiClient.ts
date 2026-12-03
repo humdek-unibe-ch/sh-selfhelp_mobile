@@ -8,13 +8,16 @@ SPDX-License-Identifier: MPL-2.0
  * - `baseURL` is read from `useServerStore.serverUrl` on every request,
  *   so a server switch immediately routes to the new host without
  *   recreating the client.
- * - `X-Client-Type: mobile` is attached on every request so the backend
- *   filters pages and evaluates conditions for the mobile platform.
+ * - `X-Client-Type: mobile` and `X-Client-Version` are attached on every
+ *   request through `buildMobileClientHeaders()` so the backend filters
+ *   for mobile and can refuse an unsupported app release.
  * - Access token (in-memory) is attached when present.
  * - On 401 the request is retried once after a single refresh through
  *   `tokenRefreshService.refreshAccessToken()`. Parallel 401s share the
  *   same in-flight refresh promise, so the rotated refresh token is
  *   only spent once even when several queries fail concurrently.
+ * - A 426 `client_update_required` enters the blocking update state once
+ *   and is never retried. Soft-update replies carry `X-Client-Update`.
  */
 
 import axios, {
@@ -23,11 +26,15 @@ import axios, {
     type AxiosRequestConfig,
     type InternalAxiosRequestConfig,
 } from 'axios';
-import { CLIENT_TYPE_MOBILE, HEADER_CLIENT_TYPE } from '@selfhelp/shared';
 
 import { useAuthStore } from '@/stores/authStore';
 import { useServerStore } from '@/stores/serverStore';
 import { observeAclStampHeaders } from '@/services/aclStamp';
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
+import {
+    handleClientUpdateError,
+    observeClientUpdateHeaders,
+} from '@/services/clientUpdate';
 import { debugLogger } from '@/services/debugLogger';
 import { refreshAccessToken } from '@/services/tokenRefreshService';
 
@@ -57,13 +64,21 @@ export function getApiClient(): AxiosInstance {
         headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json',
-            [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE,
+            ...buildMobileClientHeaders(),
         },
     });
 
     client.interceptors.request.use((cfg) => {
         const baseURL = useServerStore.getState().serverUrl;
         if (baseURL && !cfg.baseURL) cfg.baseURL = baseURL;
+
+        // Re-apply on every request so a call site cannot drop the version.
+        const mobileHeaders = buildMobileClientHeaders();
+        if (cfg.headers) {
+            for (const [name, value] of Object.entries(mobileHeaders)) {
+                cfg.headers.set(name, value);
+            }
+        }
 
         const token = useAuthStore.getState().accessToken;
         if (token && cfg.headers) {
@@ -88,6 +103,10 @@ export function getApiClient(): AxiosInstance {
         (resp) => {
             // A changed access stamp means the person's access moved: the user data is read again (once per stamp).
             observeAclStampHeaders(resp.headers, resp.config?.url);
+            observeClientUpdateHeaders(
+                resp.headers,
+                resp.config?.baseURL ?? useServerStore.getState().serverUrl
+            );
             const cfg = resp.config as IRetriableConfig;
             const ms = cfg._shStartedAt ? Date.now() - cfg._shStartedAt : null;
             debugLogger.info(
@@ -101,6 +120,13 @@ export function getApiClient(): AxiosInstance {
         async (error: AxiosError) => {
             // A refused request carries the stamp too (a lost page answers 403 or 404 with a new one).
             observeAclStampHeaders(error.response?.headers, error.config?.url);
+            observeClientUpdateHeaders(
+                error.response?.headers,
+                error.config?.baseURL ?? useServerStore.getState().serverUrl
+            );
+            if (handleClientUpdateError(error)) {
+                throw error;
+            }
             const cfg = error.config as IRetriableConfig | undefined;
             const status = error.response?.status;
             const ms = cfg?._shStartedAt ? Date.now() - cfg._shStartedAt : null;
@@ -145,8 +171,17 @@ export async function rawRequest<T>(config: AxiosRequestConfig): Promise<T> {
     const baseURL = useServerStore.getState().serverUrl;
     const resp = await axios.request<T>({
         baseURL: baseURL ?? undefined,
-        headers: { [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE },
+        headers: { ...buildMobileClientHeaders() },
         ...config,
+        // Caller's headers win for Authorization etc., but never drop the mobile pair.
+        ...(config.headers
+            ? {
+                  headers: {
+                      ...buildMobileClientHeaders(),
+                      ...(config.headers as Record<string, string>),
+                  },
+              }
+            : {}),
     });
     return resp.data;
 }

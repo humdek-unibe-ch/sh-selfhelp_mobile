@@ -28,12 +28,12 @@ SPDX-License-Identifier: MPL-2.0
 
 import axios from 'axios';
 import {
-    CLIENT_TYPE_MOBILE,
-    HEADER_CLIENT_TYPE,
     MOBILE_PREVIEW_ENDPOINTS,
     type IMobilePreviewExchangeResponse,
     type IUserData,
 } from '@selfhelp/shared';
+
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
 
 export interface IPreviewSessionResult {
     accessToken: string;
@@ -57,7 +57,7 @@ export async function exchangePreviewSession(
             headers: {
                 'Content-Type': 'application/json',
                 Accept: 'application/json',
-                [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE,
+                ...buildMobileClientHeaders(),
             },
             timeout: 10_000,
         },

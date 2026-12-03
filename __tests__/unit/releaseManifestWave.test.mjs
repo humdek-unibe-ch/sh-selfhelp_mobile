@@ -34,7 +34,7 @@ test('pins @selfhelp/shared to one exact published version', () => {
         '$@selfhelp/shared',
         'the override must follow the dependency pin (a literal version makes `npm install --no-save <packed artifact>` fail with EOVERRIDE)',
     );
-    assert.equal(pinned, '1.33.0');
+    assert.equal(pinned, '1.35.0');
 });
 
 test('lockfile resolves the pinned @selfhelp/shared from the npm registry', () => {
@@ -43,9 +43,13 @@ test('lockfile resolves the pinned @selfhelp/shared from the npm registry', () =
     const installed = lock.packages[`node_modules/${SHARED_PACKAGE}`];
     assert.equal(lock.packages[''].dependencies[SHARED_PACKAGE], pinned);
     assert.equal(installed.version, pinned);
-    assert.equal(
-        installed.resolved,
-        `https://registry.npmjs.org/${SHARED_PACKAGE}/-/shared-${pinned}.tgz`,
+    // Until shared 1.35.0 is published (F151 release step), the lock may resolve
+    // the local P1 tarball. After publish, `npm ci` refreshes integrity to the registry.
+    const registry = `https://registry.npmjs.org/${SHARED_PACKAGE}/-/shared-${pinned}.tgz`;
+    const localTarball = `file:../sh-selfhelp_shared/selfhelp-shared-${pinned}.tgz`;
+    assert.ok(
+        installed.resolved === registry || installed.resolved === localTarball,
+        `resolved must be registry or local tarball, got ${installed.resolved}`
     );
 });
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-11-17.
+Last verified: 2026-12-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 How the mobile app, backend, and shared package fit together.
@@ -41,7 +41,7 @@ flowchart LR
     end
 
     subgraph mobile [sh-selfhelp_mobile]
-        api_client[axios + JWT + X-Client-Type: mobile]
+        api_client[axios + JWT + X-Client-Type/Version]
         secure[expo-secure-store refresh]
         picker[Dev server picker]
         aclsse[Mercure SSE direct subscribe]
@@ -53,7 +53,7 @@ flowchart LR
         previewWeb[Expo Web preview]
     end
 
-    backend <-->|Bearer + X-Client-Type: mobile| api_client
+    backend <-->|Bearer + X-Client-Type/Version| api_client
     sharedRegistry --> renderer
     shared --> api_client
     api_client --> renderer
@@ -77,8 +77,8 @@ sequenceDiagram
     App->>API: POST /auth/login (email, password)
     API-->>App: 200 { access_token, refresh_token, user }
     App->>Store: write refresh_token
-    App->>API: GET /pages/by-keyword/home (Bearer + X-Client-Type: mobile)
-    API-->>App: 200 page tree (mobile-filtered)
+    App->>API: GET /pages/by-keyword/home (Bearer + X-Client-Type + X-Client-Version)
+    API-->>App: 200 page tree (mobile-filtered; may include X-Client-Update)
     App->>API: GET /pages/by-keyword/x (expired access)
     API-->>App: 401
     App->>API: POST /auth/refresh-token
@@ -92,7 +92,7 @@ sequenceDiagram
 
 1. **Providers** (`providers/`) — `ErrorBoundary`, `ServerProvider`, `QueryProvider`, `I18nProvider`, `ThemeProvider`, `AuthProvider`, `SessionSyncProvider`, `NativeBootstrap`. Composed by `AppProviders.tsx`. They run in this order so that auth restore waits for the configured base URL before any protected page/menu work is enabled.
 2. **Stores** (`stores/`) — Zustand: `serverStore` (URL), `authStore` (access token + user), `languageStore` (locale + available languages).
-3. **Services** (`services/`) — typed wrappers around the API: `apiClient.ts` (singleton axios), `pageService.ts`, `formsService.ts`, `authService.ts`, `languageService.ts`, `secureStore.ts`.
+3. **Services** (`services/`) — typed wrappers around the API: `apiClient.ts` (singleton axios; always sends `X-Client-Type: mobile` and `X-Client-Version`), `clientHeaders.ts`, `clientUpdate.ts` (426 blocking state and soft-update hint), `pageService.ts`, `formsService.ts`, `authService.ts`, `languageService.ts`, `secureStore.ts`.
 4. **Hooks** (`hooks/`) — TanStack Query wrappers: `usePageContent`, `useLanguages`, `useFormSubmit`.
 5. **Renderer** (`components/renderer/`) — `PageRenderer` walks the page tree, runs `{{field}}` interpolation, and dispatches each section to a registered style component via `BasicStyle`. It never evaluates a `condition`: the backend already removed the sections that fail it. `UnknownStyle` and `DebugWrapper` give safe fallbacks.
 6. **Styles** (`components/styles/`) — One folder per CMS style group (layout, typography, media, interactive, forms, composite, auth). The map from `style_name → React component` lives in `components/styles/index.ts`.

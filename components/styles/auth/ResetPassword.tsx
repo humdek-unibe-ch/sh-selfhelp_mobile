@@ -8,9 +8,7 @@ import axios from 'axios';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import {
-    CLIENT_TYPE_MOBILE,
     ENDPOINTS,
-    HEADER_CLIENT_TYPE,
     formatRateLimitMessage,
     getRateLimitRetryAfter,
     resolveMantineVariant,
@@ -18,6 +16,7 @@ import {
 } from '@selfhelp/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
 import { useServerStore } from '@/stores/serverStore';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
@@ -56,7 +55,7 @@ export function ResetPassword({ section, values }: IStyleProps): React.ReactElem
             await axios.post(
                 `${baseURL}${ENDPOINTS.AUTH.FORGOT_PASSWORD}`,
                 payload,
-                { headers: { [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE } }
+                { headers: buildMobileClientHeaders() }
             );
             Alert.alert('Reset link sent', 'Check your email.');
         } catch (e) {

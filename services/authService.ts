@@ -23,9 +23,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import {
-    CLIENT_TYPE_MOBILE,
     ENDPOINTS,
-    HEADER_CLIENT_TYPE,
     type ILoginRequest,
     type ILoginSuccessResponse,
     type ITwoFactorRequiredResponse,
@@ -35,6 +33,8 @@ import {
 import axios from 'axios';
 
 import { authFailure, type TAuthFailure } from '@/services/authFailure';
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
+import { clearClientUpdateState } from '@/services/clientUpdate';
 import { useServerStore } from '@/stores/serverStore';
 import { useAuthStore } from '@/stores/authStore';
 import { secureStore } from '@/services/secureStore';
@@ -61,7 +61,7 @@ export async function login(payload: ILoginRequest): Promise<TLoginResult> {
         const resp = await axios.post<ILoginSuccessResponse | ITwoFactorRequiredResponse>(
             `${baseURL}${ENDPOINTS.AUTH.LOGIN}`,
             payload,
-            { headers: { [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE } }
+            { headers: buildMobileClientHeaders() }
         );
         const data = resp.data.data;
         if (data && 'requires_2fa' in data && data.requires_2fa) {
@@ -85,7 +85,7 @@ export async function verifyTwoFactor(payload: ITwoFactorVerifyRequest): Promise
         const resp = await axios.post<ITwoFactorVerifySuccessResponse>(
             `${baseURL}${ENDPOINTS.AUTH.TWO_FACTOR_VERIFY}`,
             payload,
-            { headers: { [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE } }
+            { headers: buildMobileClientHeaders() }
         );
         const data = resp.data.data;
         if (data?.access_token) {
@@ -110,7 +110,7 @@ export async function logout(): Promise<void> {
                 {
                     headers: {
                         Authorization: `Bearer ${accessToken}`,
-                        [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE,
+                        ...buildMobileClientHeaders(),
                     },
                 }
             );
@@ -119,6 +119,7 @@ export async function logout(): Promise<void> {
         // Ignore — clearing local state is what matters.
     }
     await clearAuthSession({ clearQueries: true, reason: 'logout' });
+    clearClientUpdateState();
 }
 
 /**

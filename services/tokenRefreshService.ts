@@ -26,15 +26,15 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import {
-    CLIENT_TYPE_MOBILE,
     ENDPOINTS,
-    HEADER_CLIENT_TYPE,
     type IRefreshSuccessResponse,
 } from '@selfhelp/shared';
 import axios, { AxiosError } from 'axios';
 
 import { SECURE_STORE_KEYS } from '@/constants/secureStore';
 import { secureStore } from '@/services/secureStore';
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
+import { handleClientUpdateError } from '@/services/clientUpdate';
 import { debugLogger } from '@/services/debugLogger';
 import { clearAuthSession } from '@/services/sessionService';
 import { persistAuthSession, persistRefreshToken } from '@/services/authSessionPersistence';
@@ -82,7 +82,7 @@ export function refreshAccessToken(): Promise<string | null> {
                 `${baseURL}${ENDPOINTS.AUTH.REFRESH}`,
                 { refresh_token: refreshToken },
                 {
-                    headers: { [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE },
+                    headers: buildMobileClientHeaders(),
                     timeout: REFRESH_TIMEOUT_MS,
                 }
             );
@@ -128,6 +128,7 @@ export function refreshAccessToken(): Promise<string | null> {
             debugLogger.info('refresh ok', 'tokenRefresh');
             return newAccess;
         } catch (e) {
+            handleClientUpdateError(e);
             const status = e instanceof AxiosError ? e.response?.status : undefined;
             const credentialRejected = status === 400 || status === 401 || status === 403;
             debugLogger.warn(
