@@ -4,6 +4,8 @@ SPDX-License-Identifier: MPL-2.0
 */
 import type { ExpoConfig } from 'expo/config';
 
+import packageJson from './package.json';
+
 /**
  * Per-build instance configuration.
  *
@@ -26,6 +28,9 @@ import type { ExpoConfig } from 'expo/config';
  *   - APP_BUNDLE_ID      — iOS bundle id (per instance)
  *   - APP_PACKAGE_NAME   — Android package name (per instance)
  *   - APP_SCHEME         — deep-link scheme (default `selfhelp`)
+ *   - APP_STORE_URL / APP_STORE_URL_IOS / APP_STORE_URL_ANDROID — store
+ *      links for the update-required / update-available screens (production
+ *      instance profiles only).
  */
 
 const slug = process.env.APP_INSTANCE_SLUG ?? 'dev';
@@ -44,7 +49,8 @@ const webFrontendOrigin = process.env.APP_WEB_PREVIEW_FRONTEND_ORIGIN ?? null;
 const config: ExpoConfig = {
     name: process.env.APP_NAME_OVERRIDE ?? (isDevInstance ? 'SelfHelp Dev' : 'SelfHelp'),
     slug: `selfhelp-${slug}`,
-    version: '0.1.1',
+    // One home for the release version: `package.json` (an OTA update carries it).
+    version: packageJson.version,
     orientation: 'portrait',
     icon: './assets/icon.png',
     scheme: process.env.APP_SCHEME ?? 'selfhelp',
@@ -135,7 +141,9 @@ const config: ExpoConfig = {
         // behind the Traefik `/mobile-preview` router. No-op for native builds.
         ...(webPreviewEnabled ? { baseUrl: webPreviewBaseUrl } : {}),
     },
-    runtimeVersion: { policy: 'appVersion' },
+    // Fingerprint so an OTA can move a build to a newer JS release while native
+    // code is unchanged (F424).
+    runtimeVersion: { policy: 'fingerprint' },
     updates: {
         enabled: true,
         url: process.env.APP_EAS_UPDATE_URL,
@@ -150,6 +158,9 @@ const config: ExpoConfig = {
         webPreviewEnabled,
         webPreviewBaseUrl,
         webFrontendOrigin,
+        storeUrl: process.env.APP_STORE_URL ?? null,
+        storeUrlIos: process.env.APP_STORE_URL_IOS ?? null,
+        storeUrlAndroid: process.env.APP_STORE_URL_ANDROID ?? null,
         eas: { projectId: process.env.APP_EAS_PROJECT_ID },
     },
 };

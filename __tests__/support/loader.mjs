@@ -19,7 +19,7 @@ SPDX-License-Identifier: MPL-2.0
  * is handled by the Node runtime; this hook only maps specifiers to URLs.
  */
 
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -74,4 +74,21 @@ export async function resolve(specifier, context, nextResolve) {
     }
 
     return nextResolve(specifier, context);
+}
+
+/**
+ * Node's ESM loader requires `with { type: 'json' }` for JSON imports.
+ * Metro accepts bare JSON default imports; re-export them as modules so the
+ * app's `import x from '...json'` style works under `node --test`.
+ */
+export async function load(url, context, nextLoad) {
+    if (url.startsWith('file:') && url.split('?')[0].endsWith('.json')) {
+        const source = readFileSync(fileURLToPath(url), 'utf8');
+        return {
+            format: 'module',
+            shortCircuit: true,
+            source: `export default ${source};\n`,
+        };
+    }
+    return nextLoad(url, context);
 }

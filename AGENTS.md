@@ -226,7 +226,7 @@ A version bump is a SINGLE atomic change that updates every place the value appe
 - a **dependency you now require** (e.g. `@selfhelp/shared`, a plugin's mobile package) → update its range in `package.json` AND the resolved entry in `package-lock.json`;
 - the **renderer contract / bundled preview set** → keep `mobileRendererVersion` and every plugin `version` / `mobilePackageVersion` identical across `web-preview/preview-plugins.json` and `selfhelp.plugins.mobile.lock.json`, and matching the `@selfhelp/shared` `MOBILE_RENDERER_VERSION` you depend on (`__tests__/unit/pluginHostServices.test.mjs` asserts this).
 
-The Expo store version (`app.config.ts` `version`) is a SEPARATE, user-facing release number and is intentionally NOT tied to the `package.json` dev version — bump it on its own store/EAS cadence, do not force it equal. After any bump, grep the old version string to confirm nothing stale remains.
+The app has ONE version: `package.json` `version`. `app.config.ts` reads it (`version: packageJson.version`), the app sends it as `X-Client-Version`, and the backend checks it against its minimum (F424, decided 2026-12-03). `runtimeVersion` uses the `fingerprint` policy, so an over-the-air update can move a build to a newer JS release while its native code is unchanged. Never write a second hand-written version into `app.config.ts`. After any bump, grep the old version string to confirm nothing stale remains.
 
 ### Version mismatch handling
 
