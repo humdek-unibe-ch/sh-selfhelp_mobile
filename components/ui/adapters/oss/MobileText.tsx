@@ -8,7 +8,8 @@ import type { IMobileTextProps } from '../types';
 const EMPHASIS_CLASS: Record<NonNullable<IMobileTextProps['emphasis']>, string> = {
     title: 'text-xl font-semibold text-foreground',
     body: 'text-base text-foreground',
-    muted: 'text-sm text-muted-foreground',
+    // HeroUI Native's token is `muted` (theme.css `--color-muted`, light and dark); there is no `muted-foreground`.
+    muted: 'text-sm text-muted',
 };
 
 /**

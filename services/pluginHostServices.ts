@@ -26,9 +26,14 @@ SPDX-License-Identifier: MPL-2.0
  * `request`), `requestPermission` and `openAppSettings` (only the app asks the
  * system for microphone and camera access; a plugin in a WebView cannot) and
  * `getPluginStorage` (a small device store per server, user and plugin, emptied
- * with the other caches on logout). The rules behind them are pure and tested
- * in `pluginHostBridge.ts` and `pluginStorage.ts`; this file wires the HTTP
+ * with the other caches on logout). Renderer 0.5.0 adds `ui` (below). The rules
+ * behind them are pure and tested in `pluginHostBridge.ts` and `pluginStorage.ts`;
+ * this file wires the HTTP
  * client, the file system and the permission libraries into them.
+ *
+ * `ui` (C35) hands plugins the app's active adapter set, the same components the
+ * core styles render with, so a plugin's native chrome gets HeroUI and the app's
+ * light/dark theme.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -45,6 +50,7 @@ import {
 } from '@selfhelp/shared/plugin-sdk';
 
 import { navigateToPage } from '@/components/shell/usePageNavigation';
+import { adapters } from '@/components/ui/adapters';
 import { ensureCameraPermission, ensureMicrophonePermission } from '@/native/permissions';
 import { getApiClient } from '@/services/apiClient';
 import { debugLogger } from '@/services/debugLogger';
@@ -164,8 +170,9 @@ async function toWebFormData(parts: readonly TMultipartPart[]): Promise<FormData
 async function sendMultipart(call: IUploadCall): Promise<{ status: number; data: unknown }> {
     const isWeb = Platform.OS === 'web';
     const data = isWeb ? await toWebFormData(call.parts) : toFormData(call.parts);
-    // The browser adds the boundary itself; the native stack needs the type (as the form writes do).
-    const headers = isWeb ? { ...call.headers } : { ...call.headers, 'Content-Type': 'multipart/form-data' };
+    // Without the type the client's JSON default would serialize the FormData; on web axios keeps it as
+    // FormData and the browser adds the boundary (as the form writes in `formsService.ts` do).
+    const headers = { ...call.headers, 'Content-Type': 'multipart/form-data' };
     const resp = await getApiClient().request({
         url: call.path,
         method: call.method,
@@ -229,6 +236,7 @@ export function createMobileHostServices(): IMobileHostServices {
         users: {
             searchManaged: (params) => searchManagedUsers(params ?? {}),
         },
+        ui: adapters,
     };
 }
 

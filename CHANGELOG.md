@@ -4,6 +4,45 @@ SPDX-License-Identifier: MPL-2.0
 */
 # Changelog
 
+## Unreleased
+
+- Changed: pins `@selfhelp/shared` **1.33.0** (the typed plugin `page`, `host.ui`,
+  `IMobilePluginStyleProps`, the upload and storage limits, mobile renderer `0.5.0`).
+
+- Changed: the app advertises mobile renderer `0.5.0` (`selfhelp.plugins.mobile.lock.json`,
+  `web-preview/preview-plugins.json`), the `@selfhelp/shared` `MOBILE_RENDERER_VERSION` for the typed `page`
+  and `host.ui` below, so a plugin that relies on them can declare `compatibility.mobile` `>=0.5.0`.
+
+- Fixed: muted text (`MobileText` `emphasis="muted"`) was black and nearly
+  invisible in dark mode: it used `text-muted-foreground`, which HeroUI Native
+  does not define. It now uses HeroUI's `muted` colour (light and dark); a test
+  checks the adapter's text colours against the HeroUI theme.
+
+- Added: `host.ui` (C35) for plugins: the app's active UI adapters (`MobileButton`,
+  `MobileText`, `MobileCard`, ...) are handed to plugin styles through the host
+  services, so a plugin draws its native chrome (an error box, a button) in
+  HeroUI and the app's light/dark theme. Optional: an older app has no
+  `ui`, and the plugin keeps a plain fallback. Needs `@selfhelp/shared` with
+  `IMobileHostServices.ui`.
+
+- Added: plugin styles get the typed `page` of the plugin SDK
+  (`IPluginStylePage`: id, language id and code, light/dark mode, preview,
+  route) through `components/renderer/PluginStyleHost.tsx`, like the web host.
+  Every section's values also carry `color_scheme` (the app's Light/Dark/Auto,
+  resolved; `components/renderer/pageValues.ts`). The SurveyJS survey follows
+  the app's language and light/dark mode with it. Needs `@selfhelp/shared` with
+  `IMobilePluginStyleProps`.
+
+- Fixed: `host.upload` (C27) lost its text fields on web (Expo web, CMS mobile
+  preview): without a `Content-Type` the API client's JSON default serialized
+  the `FormData`. `sendMultipart` now sends `multipart/form-data` on every
+  platform, as the form writes do (F440).
+
+- Fixed: a page on the mobile menu opened by URL (a link, a refresh, a deep
+  link) sometimes appeared as a modal sheet over home: the off-menu decision ran
+  once the pages list had loaded, before the menu. It now waits for both
+  (`opensAsOffMenuModal`) and routes full-screen meanwhile.
+
 ## 0.2.0
 
 **December revision rework** (task `2026-11-27-december-revision-rework`, part 7;

@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 
 import {
     isKeywordOnResolvedMobileMenu,
+    opensAsOffMenuModal,
     resolvePageNavigation,
 } from '../../components/shell/navigationUtils.ts';
 
@@ -240,4 +241,15 @@ test('startup last-visited snapshot is exposed when present', () => {
         },
     };
     assert.deepEqual(withLastVisited.startup.web_user_last_visited_page?.keyword, 'impressum');
+});
+
+test('a page opened by URL waits for the menu before it is put in the modal', () => {
+    // The pages list arrived first, the menu is still loading: a menu page must route full-screen.
+    assert.equal(opensAsOffMenuModal(pages, 'home', undefined), false);
+    assert.equal(opensAsOffMenuModal(pages, 'impressum', null), false);
+    assert.equal(opensAsOffMenuModal(undefined, 'impressum', navigation), false);
+    assert.equal(opensAsOffMenuModal(pages, undefined, navigation), false);
+    // Both known: the menu decides.
+    assert.equal(opensAsOffMenuModal(pages, 'home', navigation), false);
+    assert.equal(opensAsOffMenuModal(pages, 'impressum', navigation), true);
 });

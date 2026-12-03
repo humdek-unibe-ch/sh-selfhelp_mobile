@@ -4,6 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import type { IBaseStyle, IPageSectionWithFields, TStyle } from '@selfhelp/shared';
 import type { TStyleRegistryKey } from '@selfhelp/shared/registry';
+import type { IMobilePluginStyleProps } from '@selfhelp/shared/plugin-sdk';
 
 export type TSectionLike = IPageSectionWithFields | (TStyle & Partial<IBaseStyle>);
 
@@ -38,6 +39,7 @@ export type TStyleImplMap = Record<TStyleRegistryKey, TStyleComponent>;
  *
  * Plugin styles registered on the backend but missing from this map
  * are dispatched to `OpenOnWebFallback`, which renders an "Open on
- * web" prompt so the page keeps rendering.
+ * web" prompt so the page keeps rendering. A plugin style gets the typed
+ * `page` too (`IMobilePluginStyleProps`, through `PluginStyleHost`).
  */
-export type TPluginStyleImplMap = Record<string, TStyleComponent>;
+export type TPluginStyleImplMap = Record<string, React.ComponentType<IMobilePluginStyleProps>>;

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-06-03.
+Last verified: 2026-12-01 (runtime props of a plugin style); the rest 2026-06-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Plugins are a first-class extension point of the SelfHelp CMS. The web
@@ -159,6 +159,19 @@ chain:
    current bundle? → render `OpenOnWebFallback`, prompting the user
    to open the web app at the same URL.
 4. **Unknown style** — last resort, dev-only warning.
+
+A bundled plugin style is drawn through `components/renderer/PluginStyleHost.tsx`,
+which gives it `IMobilePluginStyleProps` from `@selfhelp/shared/plugin-sdk`:
+`section`, `values` and the typed `page` (`IPluginStylePage`: `id`, `languageId`,
+`locale`, `colorScheme`, `preview`, `routeParams`), the same shape the web host
+passes. `locale` is the app language code and `colorScheme` is the app's own
+Light/Dark/Auto setting, resolved. `values` is the core styles' map built in
+`components/renderer/pageValues.ts` (`page_id`, `page_keyword`, `language`,
+`color_scheme`, `page_route_params`); a plugin reads `page`, and falls back to
+`values` only to support an older app. The host services a plugin may call
+(`request`, `navigate`, `upload`, `requestPermission`, `openAppSettings`,
+`getPluginStorage`) are implemented in `services/pluginHostServices.ts`; their
+contract is in the backend repository's `docs/plugins/mobile-plugins.md`.
 
 The fallback never crashes the page. It is the intended UX for:
 

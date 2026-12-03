@@ -34,7 +34,7 @@ test('pins @selfhelp/shared to one exact published version', () => {
         '$@selfhelp/shared',
         'the override must follow the dependency pin (a literal version makes `npm install --no-save <packed artifact>` fail with EOVERRIDE)',
     );
-    assert.equal(pinned, '1.32.0');
+    assert.equal(pinned, '1.33.0');
 });
 
 test('lockfile resolves the pinned @selfhelp/shared from the npm registry', () => {
