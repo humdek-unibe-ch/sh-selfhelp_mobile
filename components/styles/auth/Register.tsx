@@ -7,9 +7,10 @@ import { Text, View } from 'react-native';
 import axios from 'axios';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { CLIENT_TYPE_MOBILE, ENDPOINTS, HEADER_CLIENT_TYPE, resolveMantineVariant } from '@selfhelp/shared';
+import { ENDPOINTS, resolveMantineVariant } from '@selfhelp/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
 import { useServerStore } from '@/stores/serverStore';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { mobileStyleProps } from '@/components/ui/mobileStyleProps';
@@ -68,7 +69,7 @@ export function Register({ section, values }: IStyleProps): React.ReactElement {
             await axios.post(
                 `${baseURL}${ENDPOINTS.AUTH.LOGIN.replace('/login', '/register')}`,
                 { page_id: pageId, email, ...(codeRequired && code ? { code } : {}) },
-                { headers: { [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE } }
+                { headers: buildMobileClientHeaders() }
             );
             setDone(true);
         } catch (e) {

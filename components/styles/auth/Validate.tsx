@@ -8,9 +8,10 @@ import { useLocalSearchParams } from 'expo-router';
 import axios from 'axios';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { CLIENT_TYPE_MOBILE, ENDPOINTS, HEADER_CLIENT_TYPE, resolveMantineVariant } from '@selfhelp/shared';
+import { ENDPOINTS, resolveMantineVariant } from '@selfhelp/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
 import { useServerStore } from '@/stores/serverStore';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
@@ -67,7 +68,7 @@ export function Validate({ section, values }: IStyleProps): React.ReactElement {
             await axios.post(
                 `${baseURL}${ENDPOINTS.USER.COMPLETE_VALIDATION(Number(params.user_id), params.token)}`,
                 { password: pw },
-                { headers: { [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE } }
+                { headers: buildMobileClientHeaders() }
             );
             Alert.alert('Account activated', 'You can now log in.');
         } catch (e) {

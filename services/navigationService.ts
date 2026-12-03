@@ -2,9 +2,10 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { ENDPOINTS, type INavigationPayload } from '@selfhelp/shared';
+import { ENDPOINTS, HEADER_CLIENT_TYPE, type INavigationPayload } from '@selfhelp/shared';
 
 import { getApiClient } from '@/services/apiClient';
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
 
 interface INavigationEnvelope {
     data: INavigationPayload;
@@ -33,6 +34,9 @@ export async function recordLastVisited(payload: {
 }): Promise<void> {
     const client = getApiClient();
     await client.put(ENDPOINTS.NAVIGATION.LAST_VISITED, payload, {
-        headers: { 'X-Client-Type': payload.platform ?? 'mobile' },
+        headers: {
+            ...buildMobileClientHeaders(),
+            [HEADER_CLIENT_TYPE]: payload.platform ?? 'mobile',
+        },
     });
 }

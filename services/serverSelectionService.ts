@@ -12,7 +12,10 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import axios from 'axios';
-import { CLIENT_TYPE_MOBILE, ENDPOINTS, HEADER_CLIENT_TYPE } from '@selfhelp/shared';
+import { ENDPOINTS } from '@selfhelp/shared';
+
+import { buildMobileClientHeaders } from '@/services/clientHeaders';
+import { handleClientUpdateError } from '@/services/clientUpdate';
 
 export interface IServerSelectionOption {
     label: string;
@@ -93,13 +96,18 @@ export async function fetchServerSelectionOptions(selectionUrl: string): Promise
 }
 
 export async function checkSelectedServer(baseURL: string): Promise<{ ok: true; baseURL: string }> {
-    await axios.get(`${baseURL}${ENDPOINTS.LANGUAGES}`, {
-        headers: {
-            Accept: 'application/json',
-            [HEADER_CLIENT_TYPE]: CLIENT_TYPE_MOBILE,
-        },
-        timeout: 7_000,
-    });
+    try {
+        await axios.get(`${baseURL}${ENDPOINTS.LANGUAGES}`, {
+            headers: {
+                Accept: 'application/json',
+                ...buildMobileClientHeaders(),
+            },
+            timeout: 7_000,
+        });
+    } catch (e) {
+        handleClientUpdateError(e);
+        throw e;
+    }
     // Return a non-undefined value so TanStack Query v5 accepts it
     // (`useQuery` rejects `undefined` because it cannot tell "not loaded
     // yet" from "loaded a void value" otherwise).
