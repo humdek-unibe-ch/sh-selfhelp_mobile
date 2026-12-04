@@ -1,23 +1,23 @@
 {
   "schemaVersion": "1.0",
   "generatedBy": "plugins-sync@web-preview",
-  "generatedAt": "2026-11-26T12:42:06.670Z",
+  "generatedAt": "2026-12-04T11:15:56.425Z",
   "profile": "web-preview",
   "plugins": [
     {
       "id": "sh2-shp-survey-js",
-      "version": "0.3.3",
-      "pluginApiVersion": "0.1.0",
+      "version": "0.4.0",
+      "pluginApiVersion": "0.4.0",
       "package": "@selfhelp/sh2-shp-survey-js-mobile",
-      "packageVersion": "0.3.3"
+      "packageVersion": "0.4.0"
     }
   ],
   "bundledPlugins": [
     {
       "id": "sh2-shp-survey-js",
-      "version": "0.3.3",
+      "version": "0.4.0",
       "mobilePackage": "@selfhelp/sh2-shp-survey-js-mobile",
-      "mobilePackageVersion": "0.3.3"
+      "mobilePackageVersion": "0.4.0"
     }
   ],
   "mobileRendererVersion": "0.5.0"
