@@ -6,6 +6,15 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Changed: bundles SurveyJS **0.4.0** (`@selfhelp/sh2-shp-survey-js-mobile`
+  0.4.0, SurveyJS 3.2.5 in the WebView) in `web-preview/preview-plugins.json`,
+  `selfhelp.plugins.mobile.lock.json`, `package.json` and the generated
+  `registered.ts` / `appLibraries.generated.json`. A host on SurveyJS 0.4.0
+  stores the survey in the section field `survey_js`, which the 0.3.3
+  renderer did not read ("The SurveyJS section is missing a selected
+  survey.") and the version banner flagged the app as out of sync. Needs a new
+  preview image and EAS build to reach users.
+
 - Added: mobile app version check (F424). Every backend request sends
   `X-Client-Version` (the JS release from `package.json`) next to
   `X-Client-Type: mobile`. A `426 client_update_required` shows a blocking

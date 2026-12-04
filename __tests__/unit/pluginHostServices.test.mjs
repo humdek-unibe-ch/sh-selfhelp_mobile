@@ -126,7 +126,7 @@ test('web-preview snapshot bundles SurveyJS at the WebView renderer contract', (
     assert.ok(survey, 'preview snapshot must bundle the SurveyJS plugin');
     assert.equal(survey.mobilePackage, '@selfhelp/sh2-shp-survey-js-mobile');
     assert.equal(survey.version, survey.mobilePackageVersion);
-    assert.match(survey.mobilePackageVersion, /^0\.3\./);
+    assert.match(survey.mobilePackageVersion, /^0\.4\./);
 });
 
 test('the generated plugin lock advertises the same renderer contract as the preview snapshot', () => {

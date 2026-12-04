@@ -5,10 +5,10 @@
   "plugins": [
     {
       "pluginId": "sh2-shp-survey-js",
-      "version": "0.3.3",
-      "pluginApiVersion": "0.1.0",
+      "version": "0.4.0",
+      "pluginApiVersion": "0.4.0",
       "mobilePackage": "@selfhelp/sh2-shp-survey-js-mobile",
-      "mobilePackageVersion": "0.3.3"
+      "mobilePackageVersion": "0.4.0"
     }
   ]
 }
