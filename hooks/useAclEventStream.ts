@@ -8,8 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * What it listens to: the Mercure topics the backend names in `GET /auth/events` (`syncTopics`): for a
  * signed-in person their own, their groups', their roles' and the public topic, for a guest the public one
  * (live-sync contract C4). A `changed` message carries tags, never content; `services/syncApply.ts` maps
- * them to the pages, menus and lists that are read again. An older core that names only the access topic is
- * still served through `acl-changed`.
+ * them to the pages, menus and lists that are read again.
  *
  * When it listens: only while the app is open in the foreground (decision 2026-11-20). Going to the
  * background closes the stream; coming back opens a new one with a fresh bootstrap and reads again what is on
@@ -47,7 +46,7 @@ import { userDataQueryKey } from '@/services/userService';
 import { useAuthStore } from '@/stores/authStore';
 import { useServerStore } from '@/stores/serverStore';
 
-type TStreamEvent = typeof SYNC_EVENT_NAME | 'acl-changed';
+type TStreamEvent = typeof SYNC_EVENT_NAME;
 type TMercureTransport = 'header' | 'cookie';
 
 /** A bootstrap the server refused (401, 403, 404): nothing to retry until the sign-in state or the server changes. */
@@ -77,7 +76,6 @@ async function fetchBootstrap(transport: TMercureTransport): Promise<ISyncBootst
     } catch (e) {
         const status = (e as { response?: { status?: number } }).response?.status;
         if (typeof status === 'number' && REFUSED_STATUSES.includes(status)) {
-            // An older core answers a guest with 401: there is nothing to listen to, and no reason to knock again.
             debugLogger.info(`events bootstrap refused (${status})`, 'aclEvents');
             return { refused: true };
         }
@@ -180,12 +178,6 @@ export function useAclEventStream(): void {
             onRebootstrap: reconnectNow,
         });
 
-        // The access topic of an older core: every access change of the person reads everything again.
-        const onLegacyAclChanged = (): void => {
-            debugLogger.info('acl-changed event received -> invalidate user-data, pages, menus and lists', 'aclEvents');
-            applySyncTags(['acl'], queryClient, applyOptions());
-        };
-
         const attachBrowserSource = (url: string): void => {
             const BrowserEventSource = globalThis.EventSource;
             if (!BrowserEventSource) {
@@ -201,7 +193,6 @@ export function useAclEventStream(): void {
             });
 
             es.addEventListener(SYNC_EVENT_NAME, (event) => dispatcher.receive(String(event.data ?? '')));
-            es.addEventListener('acl-changed', onLegacyAclChanged);
 
             es.addEventListener('error', () => {
                 debugLogger.warn('event source error', 'aclEvents');
@@ -223,7 +214,6 @@ export function useAclEventStream(): void {
             });
 
             es.addEventListener(SYNC_EVENT_NAME, (event) => dispatcher.receive(event.data ?? ''));
-            es.addEventListener('acl-changed', onLegacyAclChanged);
 
             es.addEventListener('error', (event) => {
                 const message = (event as ErrorEvent).message;

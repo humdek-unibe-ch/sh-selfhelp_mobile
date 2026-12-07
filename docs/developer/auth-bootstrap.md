@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-12-03.
+Last verified: 2026-12-04.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Boot Order
@@ -201,14 +201,12 @@ the web frontend already uses. A guest may call it too:
 
 ```
 GET /cms-api/v1/auth/events
-→ { hubUrl, topic, syncTopics, token, expiresIn }
+→ { hubUrl, syncTopics, token, expiresIn }
 ```
 
 `syncTopics` is `[sync/users/<id>, sync/groups/<id>…, sync/roles/<id>…, sync/public]`
-for a signed-in person and `[sync/public]` for a guest (`topic` and `token`
-are `null` for a guest, who needs no subscriber JWT for the public topic). An
-older core without `syncTopics` names only `topic`, which still carries
-`acl-changed`.
+for a signed-in person and `[sync/public]` for a guest (`token` is `null` for a
+guest, who needs no subscriber JWT for the public topic).
 
 The mobile app subscribes **directly** to the Mercure hub — no BFF —
 via `react-native-sse`, which is an XHR-backed `EventSource`
@@ -235,7 +233,6 @@ Mercure cookie instead.
    - `acl` — user data, pages, navigation and lists, and a new bootstrap
      (the groups or roles of the person may have changed, so the topics do);
    - other tags are editor tags and ignored.
-   The legacy `acl-changed` event still invalidates user data.
 4. On error, exponential backoff (1s → 2s → … → 30s capped). Reset on
    the next successful `open`.
 5. ~30 seconds before the subscriber JWT expires, reconnect with a
