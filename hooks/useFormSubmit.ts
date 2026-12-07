@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Optional helper for screens that want react-hook-form + zod for
  * client-side UX (instant feedback while typing) AND need to map
- * server-side `field_errors` into the same form state.
+ * the server's field errors (`422 invalid_form_data`) into the same form state.
  *
  * The CMS-driven `form-log` / `form-record` styles do NOT use this —
  * their schemas are dynamic. This is for hand-rolled screens (e.g. a

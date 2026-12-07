@@ -9,6 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * the backend's answers (see `__tests__/unit/formList.test.mjs`).
  */
 import {
+    getFormInvalidData,
     getFormStaleVersion,
     type IFormStaleVersionData,
     type IFormSubmitData,
@@ -19,7 +20,7 @@ import {
 type TFormUpdateData = NonNullable<IFormUpdateResponse['data']>;
 
 export type TFormResult =
-    | { kind: 'ok'; data: IFormSubmitData | TFormUpdateData | undefined; message?: string; redirectUrl?: string }
+    | { kind: 'ok'; data: IFormSubmitData | TFormUpdateData | undefined }
     | { kind: 'validation'; fieldErrors: Record<string, string>; message?: string }
     /** The record changed since it was read: nothing was written. */
     | { kind: 'stale'; stale: IFormStaleVersionData }
@@ -28,17 +29,12 @@ export type TFormResult =
 interface IErrorBody {
     error?: unknown;
     message?: unknown;
-    data?: { field_errors?: unknown; message?: unknown } | null;
 }
 
-/** A 2xx submit or update answer. */
+/** A 2xx submit or update answer: the schema's success shape. A refusal never arrives as a 2xx. */
 export function normalizeFormResponse(resp: IFormSubmitResponse | IFormUpdateResponse): TFormResult {
-    const data = resp.data;
-    if (data?.field_errors && Object.keys(data.field_errors).length) {
-        return { kind: 'validation', fieldErrors: data.field_errors, message: data.message };
-    }
     if (resp.error) return { kind: 'error', message: resp.error };
-    return { kind: 'ok', data, message: data?.message, redirectUrl: data?.redirect_url };
+    return { kind: 'ok', data: resp.data };
 }
 
 /** What a failed request means for the caller: a conflict, field errors, or the server's own message. */
@@ -48,15 +44,17 @@ export function failureOf(error: unknown): TFormResult {
         return { kind: 'stale', stale };
     }
 
-    const body = (error as { response?: { data?: IErrorBody | null } } | null | undefined)?.response?.data;
-    const fieldErrors = body?.data?.field_errors;
-    if (fieldErrors !== null && typeof fieldErrors === 'object' && Object.keys(fieldErrors).length > 0) {
-        return {
-            kind: 'validation',
-            fieldErrors: fieldErrors as Record<string, string>,
-            message: typeof body?.data?.message === 'string' ? body.data.message : undefined,
-        };
+    // `422 invalid_form_data`: the server's `errors[]`, each naming the input (`field`) it belongs to.
+    const invalid = getFormInvalidData(error);
+    if (invalid !== null) {
+        const fieldErrors: Record<string, string> = {};
+        for (const entry of invalid.errors) {
+            fieldErrors[entry.field] ??= entry.message;
+        }
+        return { kind: 'validation', fieldErrors };
     }
+
+    const body = (error as { response?: { data?: IErrorBody | null } } | null | undefined)?.response?.data;
 
     const serverMessage = typeof body?.error === 'string' && body.error !== ''
         ? body.error

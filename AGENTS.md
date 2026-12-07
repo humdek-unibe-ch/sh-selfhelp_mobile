@@ -267,7 +267,7 @@ Do not hardcode enum string unions in plugin-related mobile components. Consume 
 
 - The mobile app talks to the Symfony backend through `/cms-api/v1/*`.
 - Prefer endpoint constants and DTOs from `@selfhelp/shared`; do not hardcode backend paths unless the shared package does not expose an endpoint yet.
-- API responses use envelope shapes with `data`, `error`, and sometimes `field_errors`.
+- API responses use the envelope `status, message, error, logged_in, meta, data`. A refused form write is `422` with `data.reason = 'invalid_form_data'` and `data.errors[]` (`{field, key, rule, message}`); `failureOf` maps it to the per-field map keyed by `field`.
 - Service wrappers should return normalized app data or typed result unions such as `{ kind: 'ok' | 'validation' | 'error' }`.
 - Page queries include server URL, keyword, language, preview mode, and auth scope in their query keys.
 - Pages are fetched by keyword using `ENDPOINTS.PAGES.BY_KEYWORD(keyword)`.

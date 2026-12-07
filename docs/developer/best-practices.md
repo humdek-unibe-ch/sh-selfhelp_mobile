@@ -51,7 +51,7 @@ Project-specific dos and don'ts. Cross-cutting RN best practices (keys in lists,
 
 - React render errors → caught by the global ErrorBoundary, with retry.
 - Network errors → service layer returns a typed result (`{ kind: 'error', message }`). The caller decides UI.
-- Validation errors from the backend (`field_errors`) → mapped to the form's per-field error map.
+- Validation errors from the backend (`422`, `data.reason = 'invalid_form_data'`, `data.errors[]`) → mapped by `failureOf` (`services/formResults.ts`) to the form's per-field error map, keyed by the input's `field` name.
 - Unhandled native errors (push, deep link parse) → silently swallowed in production but logged in dev.
 
 ## When in doubt
