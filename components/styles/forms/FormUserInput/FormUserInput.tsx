@@ -95,6 +95,7 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
     const successMessage = useInterpolatedField(section, 'alert_success', values);
     const errorMessage = useInterpolatedField(section, 'alert_error', values);
     const cancelUrl = useInterpolatedField(section, 'btn_cancel_url', values);
+    const redirectOnSave = useInterpolatedField(section, 'redirect_on_save', values);
     const ajax = readBooleanField(section, 'ajax', true);
 
     // Optional auto-styled heading + localizable alert titles + confirm dialog.
@@ -215,6 +216,7 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
         successMessage,
         errorMessage,
         cancelUrl,
+        redirectOnSave,
         ajax,
         fields,
         listForm,

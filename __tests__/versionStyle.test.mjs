@@ -310,6 +310,12 @@ test('the renderer draws the model built from the section and the generated app 
     assert.match(source, /useAppColors\(\)/);
 });
 
+test('the renderer shows a visible error when about data is missing', () => {
+    const source = read('components/styles/auth/Version.tsx');
+    assert.match(source, /About data is missing from this version section\./);
+    assert.doesNotMatch(source, /if \(!model\) \{\s*return null;/);
+});
+
 test('no heading text and no colour value is typed in the renderer', () => {
     for (const file of ['components/styles/auth/Version.tsx', 'components/styles/auth/versionAbout.ts']) {
         const source = read(file);

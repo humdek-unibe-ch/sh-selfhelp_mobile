@@ -47,7 +47,6 @@ function harness(rebootstrapOn = 'acl') {
 test('a guest bootstrap names only the public topic and no private one', () => {
     const bootstrap = parseBootstrap({
         hubUrl: 'https://hub.test/.well-known/mercure',
-        topic: null,
         syncTopics: ['sync/public'],
         token: null,
         expiresIn: 600,
@@ -60,7 +59,6 @@ test('a guest bootstrap names only the public topic and no private one', () => {
 test('a signed-in bootstrap subscribes to every sync topic once', () => {
     const bootstrap = parseBootstrap({
         hubUrl: 'https://hub.test/h?x=1',
-        topic: 'acl/users/4',
         syncTopics: ['sync/users/4', 'sync/groups/2', 'sync/public', 'sync/public'],
         token: 'jwt',
     });
@@ -71,12 +69,7 @@ test('a signed-in bootstrap subscribes to every sync topic once', () => {
     );
 });
 
-test('an older core with only a private topic still streams it', () => {
-    const bootstrap = parseBootstrap({ hubUrl: 'https://hub.test/h', topic: 'acl/users/4', token: 'jwt' });
-    assert.deepEqual(streamTopics(bootstrap), ['acl/users/4']);
-});
-
-test('a bootstrap without hub or topic is unusable', () => {
+test('a bootstrap without hub or sync topics is unusable', () => {
     assert.equal(parseBootstrap(null), null);
     assert.equal(parseBootstrap({ topic: 't' }), null);
     assert.equal(parseBootstrap({ hubUrl: 'https://hub.test/h' }), null);

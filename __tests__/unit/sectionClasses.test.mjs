@@ -24,9 +24,9 @@ test('buildSectionClasses always bakes in the style-section-{id} tag', () => {
 });
 
 test('buildSectionClasses appends classified css_mobile classes', () => {
-    // flex + mt-md allowed; mantine-fw → w-full; cursor-pointer dropped.
+    // flex + mt-md allowed; cursor-pointer and mantine-fw dropped.
     const out = buildSectionClasses({ id: 1, css_mobile: 'flex mt-md mantine-fw cursor-pointer' });
-    assert.equal(out, 'style-section-1 flex mt-md w-full');
+    assert.equal(out, 'style-section-1 flex mt-md');
 });
 
 test('buildSectionClasses parses the unified spacing field into classes', () => {
@@ -67,7 +67,7 @@ test('cssMobileToUniwind returns empty string for null / undefined / empty input
 test('cssMobileToUniwind allows, remaps, and drops per the shared contract', () => {
     assert.equal(
         cssMobileToUniwind('flex mt-md mantine-fw cursor-pointer grid-cols-7 w-[120px]'),
-        'flex mt-md w-full w-[120px]',
+        'flex mt-md w-[120px]',
     );
 });
 

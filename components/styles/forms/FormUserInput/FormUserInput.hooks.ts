@@ -51,6 +51,7 @@ interface IUseFormControllerArgs {
     successMessage?: string | null;
     errorMessage?: string | null;
     cancelUrl?: string | null;
+    redirectOnSave?: string | null;
     ajax: boolean;
     /** The input fields of the form: required and file fields drive validation and uploads. */
     fields?: readonly IFormFieldInfo[];
@@ -88,6 +89,7 @@ export function useFormController(args: IUseFormControllerArgs): {
         successMessage,
         errorMessage,
         cancelUrl,
+        redirectOnSave,
         ajax,
         fields = NO_FIELDS,
         listForm = null,
@@ -341,7 +343,7 @@ export function useFormController(args: IUseFormControllerArgs): {
         }
 
         setResultIsError(false);
-        const message = successMessage || result.message || 'Saved';
+        const message = successMessage || 'Saved';
         setResultMessage(message);
         say(message);
         if (!isUpdate) {
@@ -351,8 +353,8 @@ export function useFormController(args: IUseFormControllerArgs): {
 
         void queryClient.invalidateQueries({ queryKey: ['page'] });
 
-        if (!ajax && result.redirectUrl) {
-            navigateToPage(result.redirectUrl);
+        if (!ajax && redirectOnSave) {
+            navigateToPage(redirectOnSave);
         }
     }, [
         ajax,
@@ -371,6 +373,7 @@ export function useFormController(args: IUseFormControllerArgs): {
         pageId,
         preview,
         queryClient,
+        redirectOnSave,
         sectionId,
         successMessage,
     ]);

@@ -20,8 +20,6 @@ import type { ISyncApplyResult } from '@/services/syncApply';
 
 export interface ISyncBootstrap {
     hubUrl: string;
-    /** The private access topic of a signed-in person (`acl-changed`); null for a guest. */
-    topic: string | null;
     /** Sync topics to subscribe to: `[user, groups, roles, public]`, or `[public]` for a guest. */
     syncTopics: string[];
     token: string | null;
@@ -34,7 +32,7 @@ function stringOrNull(value: unknown): string | null {
     return typeof value === 'string' && value !== '' ? value : null;
 }
 
-/** Read the data of the events bootstrap; null when it is unusable (no hub, or no topic to listen to). */
+/** Read the data of the events bootstrap; null when it is unusable. */
 export function parseBootstrap(data: unknown): ISyncBootstrap | null {
     if (typeof data !== 'object' || data === null) {
         return null;
@@ -51,29 +49,21 @@ export function parseBootstrap(data: unknown): ISyncBootstrap | null {
     const syncTopics = Array.isArray(raw.syncTopics)
         ? [...new Set((raw.syncTopics as unknown[]).filter((t): t is string => typeof t === 'string' && t !== ''))]
         : [];
-    const topic = stringOrNull(raw.topic);
-    if (syncTopics.length === 0 && topic === null) {
+    if (syncTopics.length === 0) {
         return null;
     }
 
     return {
         hubUrl,
-        topic,
         syncTopics,
         token: typeof raw.token === 'string' ? raw.token : null,
         expiresIn: typeof raw.expiresIn === 'number' && raw.expiresIn > 0 ? raw.expiresIn : DEFAULT_EXPIRES_IN_S,
     };
 }
 
-/**
- * The topics to listen to. A core with live sync names `syncTopics` (the person's own access topic is then
- * covered by the `acl` tag of their sync topic); an older core names only `topic`, which carries `acl-changed`.
- */
+/** The topics to listen to, as the server named them in `syncTopics`. */
 export function streamTopics(bootstrap: ISyncBootstrap): string[] {
-    if (bootstrap.syncTopics.length > 0) {
-        return bootstrap.syncTopics;
-    }
-    return bootstrap.topic !== null ? [bootstrap.topic] : [];
+    return bootstrap.syncTopics;
 }
 
 /** The hub URL with one `topic` parameter per topic. */

@@ -2,23 +2,20 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { DEFAULT_DEV_SERVERS } from '@/config/dev-servers';
-import { runtimeConfig } from '@/config/runtime';
 import { SECURE_STORE_KEYS } from '@/constants/secureStore';
 import { secureStore } from '@/services/secureStore';
 import { clearClientUpdateState } from '@/services/clientUpdate';
 import { clearAuthSession } from '@/services/sessionService';
 import {
     canonicalizeLoopbackHost,
-    fetchServerSelectionOptions,
     looksLikeWebFrontendUrl,
     normalizeServerUrlInput,
-    type IServerSelectionOption,
 } from '@/services/serverSelectionService';
 import { useServerStore } from '@/stores/serverStore';
 
@@ -27,48 +24,18 @@ export default function ServerPicker(): React.ReactElement {
     const [custom, setCustom] = useState('');
     const [selectedUrl, setSelectedUrl] = useState<string>(DEFAULT_DEV_SERVERS[0]?.url ?? '');
     const [expanded, setExpanded] = useState(true);
-    const [remoteServers, setRemoteServers] = useState<IServerSelectionOption[]>([]);
-    const [loadingServers, setLoadingServers] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const setServerUrl = useServerStore((s) => s.setServerUrl);
 
-    useEffect(() => {
-        const selectionUrl = runtimeConfig.serverSelectionUrl;
-        if (!selectionUrl) return undefined;
-
-        let cancelled = false;
-        setLoadingServers(true);
-        fetchServerSelectionOptions(selectionUrl)
-            .then((options) => {
-                if (cancelled) return;
-                setRemoteServers(options);
-                if (options[0]?.url) setSelectedUrl(options[0].url);
-            })
-            .catch((error) => {
-                if (cancelled) return;
-                setMessage(
-                    `Could not load remote server list: ${(error as Error).message}. If this is Expo Web, the legacy catalog does not send CORS headers; native Android/iOS can still load it, or use a custom URL/fallback preset.`
-                );
-            })
-            .finally(() => {
-                if (!cancelled) setLoadingServers(false);
-            });
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
     const serverOptions = useMemo(() => {
-        const merged = [...remoteServers, ...DEFAULT_DEV_SERVERS];
         const seen = new Set<string>();
-        return merged.filter((server) => {
+        return DEFAULT_DEV_SERVERS.filter((server) => {
             const key = server.url.toLowerCase();
             if (seen.has(key)) return false;
             seen.add(key);
             return true;
         });
-    }, [remoteServers]);
+    }, []);
 
     const choose = async (url: string): Promise<void> => {
         setMessage(null);
@@ -113,7 +80,7 @@ export default function ServerPicker(): React.ReactElement {
                 </Text>
 
                 <Text style={{ fontSize: 16, fontWeight: '600', marginBottom: 8 }}>
-                    Server list {loadingServers ? '(loading...)' : ''}
+                    Server list
                 </Text>
                 <Pressable
                     onPress={() => setExpanded((value) => !value)}

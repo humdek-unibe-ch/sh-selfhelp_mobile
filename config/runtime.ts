@@ -15,7 +15,6 @@ import { Platform } from 'react-native';
 interface IExtra {
     instanceSlug: string;
     bakedBackendUrl: string | null;
-    serverSelectionUrl: string | null;
     isDevInstance: boolean;
     /** True for the `selfhelp-mobile-preview` web image / preview mode. */
     webPreviewEnabled: boolean;
@@ -44,7 +43,6 @@ function resolveStoreUrl(): string | null {
 export const runtimeConfig = {
     instanceSlug: extra.instanceSlug ?? 'dev',
     bakedBackendUrl: extra.bakedBackendUrl ?? null,
-    serverSelectionUrl: extra.serverSelectionUrl ?? null,
     isDevInstance: extra.isDevInstance ?? true,
     webPreviewEnabled: extra.webPreviewEnabled ?? false,
     webPreviewBaseUrl: extra.webPreviewBaseUrl ?? '/mobile-preview',

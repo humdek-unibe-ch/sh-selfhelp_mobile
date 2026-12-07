@@ -21,12 +21,11 @@ import { initialsFromName } from '@/components/styles/interactive/avatarInitials
 export function Avatar({ section, values }: IStyleProps): React.ReactElement {
     const image = useAssetSource(useInterpolatedField(section, 'img_src', values));
     const initialsShared = useInterpolatedField(section, 'avatar_initials', values);
-    const initialsLegacy = useInterpolatedField(section, 'web_avatar_initials', values);
     const name = useInterpolatedField(section, 'name', values);
     const resolved = mobileStyleProps(section);
     const size = resolved.size ?? 'md';
     const nameInitials = name ? initialsFromName(name) : '';
-    const text = (initialsShared || nameInitials || initialsLegacy || '?').slice(0, 2).toUpperCase();
+    const text = (initialsShared || nameInitials || '?').slice(0, 2).toUpperCase();
 
     return (
         <View className={buildSectionClasses(section)}>

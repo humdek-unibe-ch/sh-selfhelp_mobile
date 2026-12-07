@@ -247,15 +247,15 @@ test('an update with a picked file names its record in update_based_on and sends
 
 // -- what a write answer means -----------------------------------------------------------------
 
-test('a 2xx answer with field errors is a validation result, one with an error is an error, else ok', () => {
+test('a 2xx answer with an error is an error, any other 2xx answer is ok and a field_errors key means nothing', () => {
     assert.deepEqual(
         normalizeFormResponse({ data: { field_errors: { title: 'Required' }, message: 'Check the form' } }),
-        { kind: 'validation', fieldErrors: { title: 'Required' }, message: 'Check the form' },
+        { kind: 'ok', data: { field_errors: { title: 'Required' }, message: 'Check the form' } },
     );
     assert.deepEqual(normalizeFormResponse({ error: 'Nope' }), { kind: 'error', message: 'Nope' });
     assert.deepEqual(
         normalizeFormResponse({ data: { message: 'Saved', redirect_url: '/done' } }),
-        { kind: 'ok', data: { message: 'Saved', redirect_url: '/done' }, message: 'Saved', redirectUrl: '/done' },
+        { kind: 'ok', data: { message: 'Saved', redirect_url: '/done' } },
     );
 });
 
@@ -267,11 +267,27 @@ test('a 409 stale_version is a stale result that names the versions, never a pla
     });
 });
 
-test('a refusal with field errors is a validation result; any other failure carries the server message', () => {
+test('the server refusal of an invalid entry gives the field error of each input; a field_errors key is not read', () => {
+    const errors = [
+        { field: 'title', key: 'title', rule: 'required', message: 'This field is required.' },
+        { field: 'age', key: 'section_7', rule: 'min', message: 'Must be at least 18.' },
+        { field: 'age', key: 'section_7', rule: 'max', message: 'Must be at most 99.' },
+    ];
     assert.deepEqual(
-        failureOf(refusal(422, { field_errors: { title: 'Too long' }, message: 'Invalid' })),
-        { kind: 'validation', fieldErrors: { title: 'Too long' }, message: 'Invalid' },
+        failureOf(refusal(422, { reason: 'invalid_form_data', errors })),
+        { kind: 'validation', fieldErrors: { title: 'This field is required.', age: 'Must be at least 18.' } },
     );
+    assert.deepEqual(
+        failureOf(refusal(422, { field_errors: { title: 'Too long' } }, 'Invalid')),
+        { kind: 'error', message: 'Invalid' },
+    );
+    assert.deepEqual(
+        failureOf(refusal(422, { reason: 'invalid_form_data', errors: [{ field: 'title' }] }, 'Invalid')),
+        { kind: 'error', message: 'Invalid' },
+    );
+});
+
+test('any other failure carries the server message', () => {
     assert.deepEqual(failureOf({ response: { status: 500, data: { error: 'Boom' } } }), { kind: 'error', message: 'Boom' });
     assert.deepEqual(failureOf(new Error('Network Error')), { kind: 'error', message: 'Network Error' });
 });

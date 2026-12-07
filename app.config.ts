@@ -151,9 +151,6 @@ const config: ExpoConfig = {
     extra: {
         instanceSlug: slug,
         bakedBackendUrl: process.env.APP_BACKEND_URL ?? null,
-        serverSelectionUrl:
-            process.env.APP_SERVER_SELECTION_URL ??
-            'https://tpf-test.humdek.unibe.ch/SelfHelpMobile/mobile_projects',
         isDevInstance,
         webPreviewEnabled,
         webPreviewBaseUrl,

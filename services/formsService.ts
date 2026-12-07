@@ -5,8 +5,8 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Centralised form-submission helpers used by `form-log`, `form-record`,
  * `entryRecordDelete` and the form lists. Wraps the three `/forms/*` endpoints,
- * normalises responses, and surfaces `field_errors` so styles can map them to
- * inputs.
+ * normalises responses, and surfaces the `errors[]` of a `422 invalid_form_data`
+ * refusal so styles can map them to inputs.
  *
  * The requests themselves are built by `formRequests.ts` (`POST` submit, `PUT`
  * update, `DELETE` delete, multipart when a file was picked) and the answers
@@ -76,7 +76,7 @@ export async function deleteFormRecord(payload: IFormDeleteRequest): Promise<TFo
     try {
         const body = await send<IFormDeleteResponse>(buildDeleteRequest(payload));
         if (body.error) return { kind: 'error', message: body.error };
-        return { kind: 'ok', data: undefined, message: body.data?.message };
+        return { kind: 'ok', data: undefined };
     } catch (e) {
         return failureOf(e);
     }

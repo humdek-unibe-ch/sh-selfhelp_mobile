@@ -2,14 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-/**
- * Dev server selection catalog.
- *
- * Mirrors the legacy Capacitor app:
- *   POST appConfig.server
- *   body: mobile=true&device_id=WEB
- *   response: content[0].items[] with { text, value }
- */
+/** Utilities for the dev server picker. */
 
 import axios from 'axios';
 import { ENDPOINTS } from '@selfhelp/shared';
@@ -20,17 +13,6 @@ import { handleClientUpdateError } from '@/services/clientUpdate';
 export interface IServerSelectionOption {
     label: string;
     url: string;
-}
-
-interface ILegacyServerItem {
-    text?: unknown;
-    value?: unknown;
-}
-
-interface ILegacyServerSelectionResponse {
-    content?: {
-        items?: ILegacyServerItem[];
-    }[];
 }
 
 export function normalizeServerUrlInput(input: string): string {
@@ -69,30 +51,6 @@ export function looksLikeWebFrontendUrl(url: string): boolean {
     } catch {
         return false;
     }
-}
-
-export async function fetchServerSelectionOptions(selectionUrl: string): Promise<IServerSelectionOption[]> {
-    const body = new URLSearchParams({
-        mobile: 'true',
-        device_id: 'WEB',
-    }).toString();
-
-    const response = await axios.post<ILegacyServerSelectionResponse | string>(selectionUrl, body, {
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    });
-
-    const payload =
-        typeof response.data === 'string'
-            ? (JSON.parse(response.data) as ILegacyServerSelectionResponse)
-            : response.data;
-
-    const items = payload.content?.[0]?.items ?? [];
-    return items
-        .map((item) => ({
-            label: typeof item.text === 'string' && item.text.trim() ? item.text.trim() : String(item.value ?? ''),
-            url: typeof item.value === 'string' ? normalizeServerUrlInput(item.value) : '',
-        }))
-        .filter((item) => item.label && item.url);
 }
 
 export async function checkSelectedServer(baseURL: string): Promise<{ ok: true; baseURL: string }> {

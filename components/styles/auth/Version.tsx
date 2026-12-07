@@ -26,7 +26,23 @@ export function Version({ section }: IStyleProps): React.ReactElement | null {
     const [filter, setFilter] = useState('');
 
     if (!model) {
-        return null;
+        return (
+            <View
+                className={buildSectionClasses(section)}
+                style={{
+                    marginVertical: 8,
+                    padding: 16,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.danger,
+                    backgroundColor: colors.surface,
+                }}
+            >
+                <Text style={{ color: colors.danger }}>
+                    About data is missing from this version section.
+                </Text>
+            </View>
+        );
     }
 
     const currentKey =

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Operators and deployers.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-06-03.
+Last verified: 2026-12-04.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
 Mobile builds are either **multi-tenant** (dev / preview) or **single-tenant** (production).
@@ -16,17 +16,13 @@ Mobile builds are either **multi-tenant** (dev / preview) or **single-tenant** (
 
 - `APP_INSTANCE_SLUG=dev` and no `APP_BACKEND_URL` baked.
 - On first launch, the `(dev)/server-picker.tsx` route lets the user pick from:
-  - the legacy SelfHelp server catalog loaded from `APP_SERVER_SELECTION_URL`,
-  - local fallback presets in `config/dev-servers.ts`,
+  - local presets in `config/dev-servers.ts`,
   - a custom manually entered Symfony backend URL.
 - The selected URL is persisted in `expo-secure-store` (`SECURE_STORE_KEYS.SERVER_URL`).
 - Switching server clears the React Query cache and triggers a logout — you can never see one tenant's data through another's auth state.
 - On reload, the selected server is restored before auth refresh and before page/menu queries are enabled.
 - If the selected server cannot answer `GET /cms-api/v1/languages`, the app shows an error screen with retry and change-server actions instead of leaving the route blank.
 - Expo Web preview uses the exact same backend base URL as native, but loopback hosts are normalized to `localhost` so browser Mercure cookie auth stays on one host. For browser preview to receive live permission updates, the preview host must be allowed in Symfony API CORS and the Mercure hub should be exposed on that same host.
-
-The default `APP_SERVER_SELECTION_URL` mirrors the old Capacitor app:
-`https://tpf-test.humdek.unibe.ch/SelfHelpMobile/mobile_projects`.
 
 To add a local fallback preset for the team, edit `config/dev-servers.ts` and rebuild the dev client.
 
