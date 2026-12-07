@@ -6,6 +6,23 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Changed: one-shape mobile contracts for `2026-12-04-sh1-leftovers` P5.
+  Pins `@selfhelp/shared` **1.37.0** (the published package),
+  removes legacy form-result handling (`redirect_url`/extra success message fields),
+  listens to Mercure `syncTopics`/`changed` only (no `topic` fallback and no
+  `acl-changed` listener), reads avatar initials from `avatar_initials` only,
+  shows a visible error when the `version` style payload misses `about`, and
+  simplifies the dev server picker to configured presets plus manual URL entry
+  (no `APP_SERVER_SELECTION_URL` remote catalog).
+
+- Fixed: a refused form write shows the server's field errors. A `422` with
+  `data.reason = 'invalid_form_data'` maps `data.errors[]` to the input named
+  by `field` (`services/formResults.ts`, through `getFormInvalidData` of
+  `@selfhelp/shared`); the retired `field_errors` key is no longer read, from a
+  refusal or from a 2xx answer (a 2xx answer is the success shape only). The
+  shared build has no field `meta` and the
+  `row-conditions` fixture copy no longer carries `"meta": null`.
+
 - Changed: bundles SurveyJS **0.4.0** (`@selfhelp/sh2-shp-survey-js-mobile`
   0.4.0, SurveyJS 3.2.5 in the WebView) in `web-preview/preview-plugins.json`,
   `selfhelp.plugins.mobile.lock.json`, `package.json` and the generated
