@@ -6,6 +6,17 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Added: quick screen proof on the web build. `npm run test:dev -- e2e/web/<spec>.spec.ts` runs Playwright
+  (Chromium, phone size) against the web app and the kept-alive QA stack of the web frontend (`npm run e2e:up`),
+  with pictures of every state (`SELFHELP_E2E_SHOTS`) and a console-error rule; `npm run test:dev:stop` stops the
+  web app. New dev dependency `@playwright/test`. The Maestro flows and `npm test` are unchanged
+  (`docs/developer/web-e2e.md`). Fix round 1: `test:dev` reuses and stops only this checkout's own web app
+  (identified by command line and start time, so an unrelated listener on the port is an error and a reused pid
+  is never killed, `scripts/web-app-process.mjs`); the sign-in spec asserts the signed-in start page and the
+  visible refusal, fails (no skip) without credentials, and the expected console 401s are named per test; the
+  console-rule self-test runs its inner tests in their own Playwright process; the live-notice stream works on
+  the QA stack (`e2e/web/live-notice.spec.ts`; the backend's test hub lists the origins).
+
 - Changed: one-shape mobile contracts for `2026-12-04-sh1-leftovers` P5.
   Pins `@selfhelp/shared` **1.37.0** (the published package),
   removes legacy form-result handling (`redirect_url`/extra success message fields),

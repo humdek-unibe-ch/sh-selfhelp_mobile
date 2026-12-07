@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-11-14.
+Last verified: 2026-12-07 (`test:dev`); the rest 2026-11-14.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Day-to-day workflow for working on the mobile app.
@@ -24,6 +24,7 @@ Day-to-day workflow for working on the mobile app.
 | `npm run typecheck`         | Run `tsc --noEmit` against the whole app. |
 | `npm run lint` / `lint:fix` | ESLint with the Expo config. |
 | `npm run web:build`         | Static export of the web preview. |
+| `npm run test:dev -- <specs>` | Playwright specs of `e2e/web/` on the web build against the kept-alive QA stack; see [web-e2e.md](web-e2e.md). `npm run test:dev:stop` stops its web app. |
 | `npm run build:*`           | EAS Build wrappers (see [builds.md](../operations/builds.md)). |
 | `npm run update:*`          | EAS Update wrappers (OTA). |
 
@@ -40,6 +41,8 @@ Fast refresh is on by default. If a Reanimated worklet starts behaving oddly, hi
 - `DebugWrapper` (auto, `__DEV__` only) — set `debug=1` on a CMS section and the renderer adds a bug badge. Tapping it opens a themed modal with the condition outcome the server reported (`condition_debug`), applied `css_mobile` classes, a filterable field list, and the **raw section as a collapsible JSON tree** (`components/dev/JsonTree.tsx` — tap any object/array node to expand, primitives are colour-coded by type). Mirrors the web frontend's section inspector. Useful for hunting why a section doesn't show up or why a Tailwind class isn't being honoured.
 
 ## Native end-to-end flows (Maestro)
+
+For a quick proof of a screen on the web build (Playwright, pictures, no device), see [web-e2e.md](web-e2e.md).
 
 `e2e/golden/*.yaml` are [Maestro](https://maestro.mobile.dev) flows of the release tier (`npm run test:e2e` is `maestro test e2e`). They need a native target, a prepared QA backend (`composer test:reset-db` seeds the fixtures, among them the pages `qa-entries` and `qa-events` of `form-list.yaml`) and are not part of `plugin-mobile-check.yml`.
 
