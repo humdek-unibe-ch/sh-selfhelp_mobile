@@ -6,6 +6,10 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Changed: the `version` style treats a missing or malformed `about` block as a contract error only
+  (`buildVersionAbout` / `Version`); no "older backend" path remains. Journey
+  `e2e/web/version-about.spec.ts` pictures the seeded Impressum block on the web build.
+
 - Added: quick screen proof on the web build. `npm run test:dev -- e2e/web/<spec>.spec.ts` runs Playwright
   (Chromium, phone size) against the web app and the kept-alive QA stack of the web frontend (`npm run e2e:up`),
   with pictures of every state (`SELFHELP_E2E_SHOTS`) and a console-error rule; `npm run test:dev:stop` stops the
