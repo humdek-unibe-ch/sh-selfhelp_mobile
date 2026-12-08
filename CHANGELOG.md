@@ -6,6 +6,11 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Added (task `2026-12-07-structure-checks`): ESLint layer rules in `eslint.config.js` (`selfhelp/layers/*`)
+  enforce rule 1.4c — no `fetch`, axios default import or `getApiClient` outside `services/`;
+  `services/`, `stores/` and `native/` import no component. Today's breaks stay as named F576
+  exceptions (the list only shrinks). Docs: `docs/developer/architecture.md`, `development.md`.
+
 - Changed: the `version` style treats a missing or malformed `about` block as a contract error only
   (`buildVersionAbout` / `Version`); no "older backend" path remains. Journey
   `e2e/web/version-about.spec.ts` pictures the seeded Impressum block on the web build.

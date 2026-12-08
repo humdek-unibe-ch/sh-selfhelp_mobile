@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-12-07 (`test:dev`); the rest 2026-11-14.
+Last verified: 2026-12-08 (layer ESLint rules); 2026-12-07 (`test:dev`); the rest 2026-11-14.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Day-to-day workflow for working on the mobile app.
@@ -22,7 +22,7 @@ Day-to-day workflow for working on the mobile app.
 | `npm run android`           | Build + launch on Android device/emulator. |
 | `npm run ios`               | Build + launch on iOS Simulator. |
 | `npm run typecheck`         | Run `tsc --noEmit` against the whole app. |
-| `npm run lint` / `lint:fix` | ESLint with the Expo config. |
+| `npm run lint` / `lint:fix` | ESLint with the Expo config, including the layer rules (rule 1.4c: network only through `services/`, lower layers import no component; see [architecture.md](./architecture.md#layer-rules-eslint)). |
 | `npm run web:build`         | Static export of the web preview. |
 | `npm run test:dev -- <specs>` | Playwright specs of `e2e/web/` on the web build against the kept-alive QA stack; see [web-e2e.md](web-e2e.md). `npm run test:dev:stop` stops its web app. |
 | `npm run build:*`           | EAS Build wrappers (see [builds.md](../operations/builds.md)). |
@@ -111,9 +111,9 @@ Trivial leaf components stay single-file (most current styles are already single
 
 ## Conventions
 
-- ESLint + TypeScript strict are the two enforced gates. Don't suppress lints; fix them.
+- ESLint + TypeScript strict are the two enforced gates. Don't suppress lints; fix them. ESLint also enforces the layer rules of [architecture.md](./architecture.md#layer-rules-eslint) (no `fetch` / axios default / `getApiClient` outside `services/`; `services/`, `stores/` and `native/` import no component). A new break fails `npm run lint -- --max-warnings=0`; do not extend the F576 exception list.
 - Avoid native modules outside what's already declared in `app.config.ts`.
-- Use `getApiClient()` rather than instantiating `axios` directly — it carries auth, refresh, and `X-Client-Type`.
+- Use `getApiClient()` rather than instantiating `axios` directly — it carries auth, refresh, and `X-Client-Type`. Call it only from `services/` (or a TanStack hook over a service); components and other folders must not.
 - Read CMS fields via the helpers in `components/renderer/useField.ts`. They handle interpolation, type coercion, and missing-field defaults.
 - Render children with the `<Children>` component, never `section.children.map(...)` — `<Children>` sends each child through `BasicStyle` (platform targeting, debug wrapper, style registry) in one place.
 
