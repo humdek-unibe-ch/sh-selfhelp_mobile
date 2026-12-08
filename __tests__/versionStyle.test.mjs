@@ -226,9 +226,9 @@ test('the model carries the filter labels from the style fields', () => {
     assert.equal(model.noMatchLabel, 'Nichts entspricht dem Filter.');
 });
 
-// --- an older backend, malformed data --------------------------------------------------------------------------
+// --- contract error: about missing or not the schema's shape ---------------------------------------------------
 
-test('a section without a usable about block draws nothing', () => {
+test('a section without a usable about block is a contract error (null model)', () => {
     const cases = [
         undefined,
         null,

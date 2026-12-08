@@ -99,7 +99,7 @@ export function filterAboutItems(items: readonly IAboutItem[], query: string): I
 /**
  * @param section The `version` section as the page renderer hands it over.
  * @param appLibraries The app's own list, generated from `package.json` (`config/appLibraries.generated.json`).
- * @returns `null` when the section carries no usable `about` (an older backend), so nothing is drawn.
+ * @returns `null` when `about` is missing or not the schema's shape (a contract error). `Version` draws that as a visible error.
  */
 export function buildVersionAbout(section: TSectionLike, appLibraries: readonly IAboutItem[]): IVersionAboutModel | null {
     const about = (section as unknown as Record<string, unknown>).about;
