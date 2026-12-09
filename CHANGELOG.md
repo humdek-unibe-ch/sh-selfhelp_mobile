@@ -6,10 +6,15 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Changed (refactor, task `2026-12-08-architecture-cleanup`, part 3): every F576 layer break
+  moved behind `services/` (auth register/forgot/validate wrappers, plugin manifest, sync
+  events bootstrap, devices); page navigation helpers live in `services/pageNavigation.ts`
+  and `services/navigationUtils.ts`; plugin host UI adapters are injected from
+  `NativeBootstrap`. The ESLint F576 exception list is empty.
+
 - Added (task `2026-12-07-structure-checks`): ESLint layer rules in `eslint.config.js` (`selfhelp/layers/*`)
   enforce rule 1.4c — no `fetch`, axios default import or `getApiClient` outside `services/`;
-  `services/`, `stores/` and `native/` import no component. Today's breaks stay as named F576
-  exceptions (the list only shrinks). Docs: `docs/developer/architecture.md`, `development.md`.
+  `services/`, `stores/` and `native/` import no component. Docs: `docs/developer/architecture.md`, `development.md`.
 
 - Changed: the `version` style treats a missing or malformed `about` block as a contract error only
   (`buildVersionAbout` / `Version`); no "older backend" path remains. Journey

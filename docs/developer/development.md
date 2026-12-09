@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-12-08 (layer ESLint rules); 2026-12-07 (`test:dev`); the rest 2026-11-14.
+Last verified: 2026-12-08 (F576 exception list empty); 2026-12-07 (`test:dev`); the rest 2026-11-14.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Day-to-day workflow for working on the mobile app.
@@ -111,7 +111,7 @@ Trivial leaf components stay single-file (most current styles are already single
 
 ## Conventions
 
-- ESLint + TypeScript strict are the two enforced gates. Don't suppress lints; fix them. ESLint also enforces the layer rules of [architecture.md](./architecture.md#layer-rules-eslint) (no `fetch` / axios default / `getApiClient` outside `services/`; `services/`, `stores/` and `native/` import no component). A new break fails `npm run lint -- --max-warnings=0`; do not extend the F576 exception list.
+- ESLint + TypeScript strict are the two enforced gates. Don't suppress lints; fix them. ESLint also enforces the layer rules of [architecture.md](./architecture.md#layer-rules-eslint) (no `fetch` / axios default / `getApiClient` outside `services/`; `services/`, `stores/` and `native/` import no component). A new break fails `npm run lint -- --max-warnings=0`; do not add an exception — fix the break instead (the F576 list is empty).
 - Avoid native modules outside what's already declared in `app.config.ts`.
 - Use `getApiClient()` rather than instantiating `axios` directly — it carries auth, refresh, and `X-Client-Type`. Call it only from `services/` (or a TanStack hook over a service); components and other folders must not.
 - Read CMS fields via the helpers in `components/renderer/useField.ts`. They handle interpolation, type coercion, and missing-field defaults.

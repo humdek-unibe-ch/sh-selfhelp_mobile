@@ -7,8 +7,8 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Mobile developers, technical operators, build maintainers.
 Status: active.
 Applies to: SelfHelp2 Expo/React Native mobile app (`sh-selfhelp_mobile`) `>=0.1.20`.
-Last verified: 2026-12-03 (client version header); 2026-12-01 (off-menu modal decision); the rest 2026-11-11.
-Source of truth: `index.js`, `config/webPreviewBoot.ts`, `config/webPreviewContract.ts`, `config/webPreviewSession.ts`, `config/webPreview.ts`, `app/_layout.tsx`, `providers/I18nProvider.tsx`, `components/shell/LanguageSwitcher.tsx`, `components/shell/PageModalHost.tsx`, `components/shell/usePageNavigation.ts`, `components/preview/PreviewSyncBridge.tsx`, `components/preview/PreviewDraftBanner.tsx`, `components/dev/PhoneFrame.tsx`, `services/previewBridgeState.ts`, `services/previewPreferenceSync.ts`, `stores/pageModalStore.ts`, `components/shell/navigationUtils.ts`, `web-preview/server.mjs`, `web-preview/preview-plugins.json`, `web-preview/Dockerfile`, `scripts/plugins-sync.mjs`, `components/renderer/OpenOnWebFallback.tsx`, `.github/workflows/web-preview-release.yml`.
+Last verified: 2026-12-08 (page navigation helpers in `services/`); 2026-12-03 (client version header); 2026-12-01 (off-menu modal decision); the rest 2026-11-11.
+Source of truth: `index.js`, `config/webPreviewBoot.ts`, `config/webPreviewContract.ts`, `config/webPreviewSession.ts`, `config/webPreview.ts`, `app/_layout.tsx`, `providers/I18nProvider.tsx`, `components/shell/LanguageSwitcher.tsx`, `components/shell/PageModalHost.tsx`, `services/pageNavigation.ts`, `components/preview/PreviewSyncBridge.tsx`, `components/preview/PreviewDraftBanner.tsx`, `components/dev/PhoneFrame.tsx`, `services/previewBridgeState.ts`, `services/previewPreferenceSync.ts`, `stores/pageModalStore.ts`, `services/navigationUtils.ts`, `web-preview/server.mjs`, `web-preview/preview-plugins.json`, `web-preview/Dockerfile`, `scripts/plugins-sync.mjs`, `components/renderer/OpenOnWebFallback.tsx`, `.github/workflows/web-preview-release.yml`.
 
 The **mobile preview** is the Expo app built as a **web export** and served as a
 standalone, manager-distributed Docker image (`selfhelp-mobile-preview`). A CMS
@@ -154,7 +154,7 @@ ones an author wants to "just show" — immediately visible in context. This is
 navigation (a `Button`/`Link` to an off-menu keyword) and the preview boot
 reuses the same mechanism.
 
-- **Central navigator (`components/shell/usePageNavigation.ts`).** Every in-app
+- **Central navigator (`services/pageNavigation.ts`).** Every in-app
   "go to this page" affordance (`Button`, `Link`) calls `navigateToPage(target)`,
   which opens a modal when `isKeywordOnResolvedMobileMenu(pages, keyword, navigation)`
   is false (off-menu / unknown) and otherwise `router.push`es the resolved route
@@ -171,7 +171,7 @@ reuses the same mechanism.
   changed when the modal opens, so **closing returns to the previous page**.
 - **Direct navigation (`app/(app)/[keyword].tsx`).** A page opened by URL (typed
   link, refresh, deep link) applies the same rule through
-  `opensAsOffMenuModal(pages, keyword, navigation)` (`components/shell/navigationUtils.ts`).
+  `opensAsOffMenuModal(pages, keyword, navigation)` (`services/navigationUtils.ts`).
   It decides only once **both** the pages list and the menu are loaded and routes
   full-screen until then, so a menu page is never put in a modal because the menu
   request was slower than the pages request (before, the same page opened
