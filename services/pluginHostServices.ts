@@ -49,13 +49,12 @@ import {
     type TMobileHostPermissionState,
 } from '@selfhelp/shared/plugin-sdk';
 
-import { navigateToPage } from '@/components/shell/usePageNavigation';
-import { adapters } from '@/components/ui/adapters';
 import { ensureCameraPermission, ensureMicrophonePermission } from '@/native/permissions';
 import { getApiClient } from '@/services/apiClient';
 import { debugLogger } from '@/services/debugLogger';
 import { toFormData, type TMultipartPart } from '@/services/formRequests';
 import { searchManagedUsers } from '@/services/managedUsersService';
+import { navigateToPage } from '@/services/pageNavigation';
 import {
     ABSOLUTE_URL_ERROR,
     hostFailure,
@@ -69,6 +68,13 @@ import {
 import { createPluginStorage, type IPluginStorageContext } from '@/services/pluginStorage';
 import { useAuthStore } from '@/stores/authStore';
 import { useServerStore } from '@/stores/serverStore';
+
+/** UI adapters the host hands plugins (C35); injected at registration so services/ imports no component. */
+export type TMobileHostUiAdapters = NonNullable<IMobileHostServices['ui']>;
+
+export interface IMobileHostServicesOptions {
+    ui: TMobileHostUiAdapters;
+}
 
 /**
  * Host-owned navigation for a plugin's in-content redirect (e.g. a survey's
@@ -222,7 +228,7 @@ function pluginStorageContext(): IPluginStorageContext {
     };
 }
 
-export function createMobileHostServices(): IMobileHostServices {
+export function createMobileHostServices(options: IMobileHostServicesOptions): IMobileHostServices {
     return {
         apiBaseUrl: () => useServerStore.getState().serverUrl ?? '',
         getAccessToken: () => useAuthStore.getState().accessToken ?? null,
@@ -236,7 +242,7 @@ export function createMobileHostServices(): IMobileHostServices {
         users: {
             searchManaged: (params) => searchManagedUsers(params ?? {}),
         },
-        ui: adapters,
+        ui: options.ui,
     };
 }
 
@@ -246,11 +252,12 @@ let registered = false;
  * Register the host services singleton once at boot. Idempotent — safe to call
  * from a provider effect that may re-run. The implementation reads the server /
  * auth stores lazily on each request, so a later server switch or token refresh
- * is picked up without re-registering.
+ * is picked up without re-registering. The caller (a provider) passes the app's
+ * UI adapters so this services/ module never imports from components/.
  */
-export function registerMobileHostServices(): void {
+export function registerMobileHostServices(options: IMobileHostServicesOptions): void {
     if (registered) return;
-    setMobileHostServices(createMobileHostServices());
+    setMobileHostServices(createMobileHostServices(options));
     registered = true;
     debugLogger.info('mobile host services registered', 'pluginHostServices');
 }

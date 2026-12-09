@@ -107,11 +107,13 @@ test('host shared package exposes the mobile host-services bridge at 0.5.0', asy
 
 test('the app hands plugins its active UI adapters as host.ui so plugin chrome gets HeroUI and the app theme', () => {
     // The app wiring cannot load under node (heroui-native, Expo), so the wiring is checked in the source:
-    // `ui` is the same composed adapter set core styles import from the adapter seam.
-    const source = readFileSync(fileURLToPath(new URL('../../services/pluginHostServices.ts', import.meta.url)), 'utf-8');
-    assert.match(source, /import \{ adapters \} from '@\/components\/ui\/adapters';/);
-    const factory = source.slice(source.indexOf('export function createMobileHostServices'));
-    assert.match(factory, /ui: adapters,/);
+    // providers pass the composed adapter set; services never import from components/.
+    const hostSource = readFileSync(fileURLToPath(new URL('../../services/pluginHostServices.ts', import.meta.url)), 'utf-8');
+    const bootstrapSource = readFileSync(fileURLToPath(new URL('../../providers/NativeBootstrap.tsx', import.meta.url)), 'utf-8');
+    assert.doesNotMatch(hostSource, /from '@\/components\//);
+    assert.match(hostSource, /ui: options\.ui,/);
+    assert.match(bootstrapSource, /import \{ adapters \} from '@\/components\/ui\/adapters';/);
+    assert.match(bootstrapSource, /registerMobileHostServices\(\{ ui: adapters \}\)/);
 });
 
 test('web-preview snapshot bundles SurveyJS at the WebView renderer contract', () => {
