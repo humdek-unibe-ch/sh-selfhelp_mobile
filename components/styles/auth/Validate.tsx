@@ -5,14 +5,12 @@ SPDX-License-Identifier: MPL-2.0
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import axios from 'axios';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { ENDPOINTS, resolveMantineVariant } from '@selfhelp/shared';
+import { resolveMantineVariant } from '@selfhelp/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
-import { buildMobileClientHeaders } from '@/services/clientHeaders';
-import { useServerStore } from '@/stores/serverStore';
+import { completeValidation } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
 
@@ -63,13 +61,12 @@ export function Validate({ section, values }: IStyleProps): React.ReactElement {
             return;
         }
         setBusy(true);
-        const baseURL = useServerStore.getState().serverUrl;
         try {
-            await axios.post(
-                `${baseURL}${ENDPOINTS.USER.COMPLETE_VALIDATION(Number(params.user_id), params.token)}`,
-                { password: pw },
-                { headers: buildMobileClientHeaders() }
-            );
+            await completeValidation({
+                userId: Number(params.user_id),
+                token: params.token,
+                password: pw,
+            });
             Alert.alert('Account activated', 'You can now log in.');
         } catch (e) {
             Alert.alert('Activation failed', (e as Error).message);

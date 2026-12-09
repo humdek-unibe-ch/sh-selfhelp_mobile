@@ -4,14 +4,12 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import axios from 'axios';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { ENDPOINTS, resolveMantineVariant } from '@selfhelp/shared';
+import { resolveMantineVariant } from '@selfhelp/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
-import { buildMobileClientHeaders } from '@/services/clientHeaders';
-import { useServerStore } from '@/stores/serverStore';
+import { registerAccount } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { mobileStyleProps } from '@/components/ui/mobileStyleProps';
 import { useAppColors } from '@/hooks/useAppColors';
@@ -64,13 +62,12 @@ export function Register({ section, values }: IStyleProps): React.ReactElement {
         }
         setBusy(true);
         setError(null);
-        const baseURL = useServerStore.getState().serverUrl;
         try {
-            await axios.post(
-                `${baseURL}${ENDPOINTS.AUTH.LOGIN.replace('/login', '/register')}`,
-                { page_id: pageId, email, ...(codeRequired && code ? { code } : {}) },
-                { headers: buildMobileClientHeaders() }
-            );
+            await registerAccount({
+                pageId,
+                email,
+                ...(codeRequired && code ? { code } : {}),
+            });
             setDone(true);
         } catch (e) {
             setError((e as Error).message || alertFail);

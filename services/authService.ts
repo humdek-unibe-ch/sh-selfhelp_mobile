@@ -24,6 +24,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import {
     ENDPOINTS,
+    type IForgotPasswordRequest,
     type ILoginRequest,
     type ILoginSuccessResponse,
     type ITwoFactorRequiredResponse,
@@ -96,6 +97,54 @@ export async function verifyTwoFactor(payload: ITwoFactorVerifyRequest): Promise
     } catch (e) {
         return authFailure(e);
     }
+}
+
+/**
+ * Self-service registration (CMS `register` style). Uses raw axios like login:
+ * the call is unauthenticated. Errors propagate so the style can show them.
+ */
+export async function registerAccount(payload: {
+    pageId: number;
+    email: string;
+    code?: string;
+}): Promise<void> {
+    const baseURL = useServerStore.getState().serverUrl;
+    await axios.post(
+        `${baseURL}${ENDPOINTS.AUTH.LOGIN.replace('/login', '/register')}`,
+        {
+            page_id: payload.pageId,
+            email: payload.email,
+            ...(payload.code ? { code: payload.code } : {}),
+        },
+        { headers: buildMobileClientHeaders() },
+    );
+}
+
+/**
+ * Request a password-reset email (CMS `resetPassword` style). Errors propagate
+ * so the style can map a 429 via `getRateLimitRetryAfter`.
+ */
+export async function requestPasswordReset(payload: IForgotPasswordRequest): Promise<void> {
+    const baseURL = useServerStore.getState().serverUrl;
+    await axios.post(`${baseURL}${ENDPOINTS.AUTH.FORGOT_PASSWORD}`, payload, {
+        headers: buildMobileClientHeaders(),
+    });
+}
+
+/**
+ * Finish registration / set password from a validation link (CMS `validate` style).
+ */
+export async function completeValidation(payload: {
+    userId: number;
+    token: string;
+    password: string;
+}): Promise<void> {
+    const baseURL = useServerStore.getState().serverUrl;
+    await axios.post(
+        `${baseURL}${ENDPOINTS.USER.COMPLETE_VALIDATION(payload.userId, payload.token)}`,
+        { password: payload.password },
+        { headers: buildMobileClientHeaders() },
+    );
 }
 
 export async function logout(): Promise<void> {
