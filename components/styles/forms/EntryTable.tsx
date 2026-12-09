@@ -36,7 +36,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, readField, useInterpolatedField } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
-import { navigateToPage } from '@/components/shell/usePageNavigation';
+import { navigateToPage } from '@/services/pageNavigation';
 import { deleteFormRecord } from '@/services/formsService';
 import { describeFormFailure } from '@/services/formResults';
 import { useWritePreview } from '@/hooks/useWritePreview';

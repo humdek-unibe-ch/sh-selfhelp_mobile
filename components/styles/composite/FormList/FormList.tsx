@@ -32,7 +32,7 @@ import {
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { readBooleanField, readStringField, useInterpolatedField } from '@/components/renderer/useField';
-import { navigateToPage } from '@/components/shell/usePageNavigation';
+import { navigateToPage } from '@/services/pageNavigation';
 import { useAppColors } from '@/hooks/useAppColors';
 import { FORM_LIST_ROOT } from '@/services/formListQueryKeys';
 import type { IFormListFormContext, IFormListFormSaved } from '../../forms/FormListFormContext';

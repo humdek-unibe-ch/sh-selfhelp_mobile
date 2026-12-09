@@ -24,11 +24,11 @@ SPDX-License-Identifier: MPL-2.0
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 
-import { stringParams } from '@/components/shell/navigationUtils';
+import { stringParams } from '@/services/navigationUtils';
 import {
     navigateToPage,
     navigateToResolvedPath,
-} from '@/components/shell/usePageNavigation';
+} from '@/services/pageNavigation';
 import { classifyDeepLink } from './deepLinkRouting';
 
 async function routeFromUrl(url: string): Promise<void> {

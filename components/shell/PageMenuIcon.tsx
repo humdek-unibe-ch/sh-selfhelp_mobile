@@ -22,7 +22,7 @@ import { isMobileIconName } from '@selfhelp/shared';
 import { Circle } from 'lucide-react-native';
 import { GLYPH_ICONS } from '@/components/ui/glyphIcon';
 
-import { iconForPage } from './navigationUtils';
+import { iconForPage } from '@/services/navigationUtils';
 
 interface IPageMenuIconProps {
     page: IPageItem;

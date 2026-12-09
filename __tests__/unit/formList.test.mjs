@@ -43,7 +43,7 @@ import {
     splitNavigationTarget,
     stringParams,
     toKeyword,
-} from '../../components/shell/navigationUtils.ts';
+} from '../../services/navigationUtils.ts';
 import {
     FORM_LIST_ROOT,
     FORM_LIST_HISTORY_ROOT,

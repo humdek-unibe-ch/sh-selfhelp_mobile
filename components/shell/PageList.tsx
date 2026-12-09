@@ -15,7 +15,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { usePages } from '@/hooks/usePages';
-import { flattenPages, getPageHref, getPageLabel, isPageActive } from './navigationUtils';
+import { flattenPages, getPageHref, getPageLabel, isPageActive } from '@/services/navigationUtils';
 
 export function PageList(): React.ReactElement {
     const { t } = useTranslation();

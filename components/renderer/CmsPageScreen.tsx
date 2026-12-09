@@ -29,7 +29,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useNavigation } from '@/hooks/useNavigation';
 import { recordLastVisited } from '@/services/navigationService';
 import { pageScreenOutcome } from '@/services/pageScreenOutcome';
-import { findPageByKeyword } from '@/components/shell/navigationUtils';
+import { findPageByKeyword } from '@/services/navigationUtils';
 import { PageRenderer } from './PageRenderer';
 import { RouteParamsContext } from './RouteParamsContext';
 import { MobileBranchNavigation } from './MobileBranchNavigation';
