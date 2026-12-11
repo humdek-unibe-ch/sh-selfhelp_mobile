@@ -4,7 +4,37 @@ SPDX-License-Identifier: MPL-2.0
 */
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+**Text store** (task `2026-12-04-text-store`, parts 1 and 6; `@selfhelp/shared` **1.38.0**, pairs with core
+**0.3.0**, whose minimum mobile release is 0.3.0):
+
+- `package.json` version 0.3.0 (the backend's new minimum app version; older apps get `426`).
+  `release-manifest.json` `supports.core` raised to `>=0.3.0 <0.4.0`. Built against the local
+  `selfhelp-shared-1.38.0.tgz` (`file:` pin); the pin to the published `1.38.0` and the regenerated
+  `config/appLibraries.generated.json` follow with the release (F151).
+
+- Changed (task `2026-12-04-text-store`, part 6): the built-in words of the app are `mobile.*` system texts read
+  from `GET /cms-api/v1/texts/mobile` (`providers/SystemTextsProvider.tsx`, `useSystemText`, sync tag `texts`), with
+  the generated English of `@selfhelp/shared` as fallback; the entry table, form list, auth screens, error screen,
+  page list, system surfaces and plugin version banner carry no English literal (`noBuiltInLabels.test.mjs`).
+  Every visitor request carries the chosen `language_id`. The app shows `message` and never the `error` code. The
+  update screens fall back to the nine `mobile.update_*` texts; a 0.2.0 reader still reads the localized `426`
+  (frozen fixture `__tests__/fixtures/clientUpdate-0.2.0.ts`). The entry table takes its column labels from the
+  server (`fields_map_labels` and the `field_new_name` relabel are gone). Mobile plugins read their texts through
+  the new host service `text('<pluginId>.<key>', params)` (`IMobileHostServices.text`, plugin API 0.6.0). Journey
+  `e2e/web/system-texts.spec.ts`.
+
+- Changed (task `2026-12-04-text-store`, part 1): the Select, Radio and SegmentedControl renderers draw the
+  `label` the server fills into every option of the catalogue (`options`, `radio_options`, `combobox_options`,
+  `segmented_control_data`), else the option's value, through `resolveOptions(catalog)` of `@selfhelp/shared`; the
+  separate `option_labels` field is gone. A cell without a language has id 0 and languages start at 1: a form
+  list's plain values reach the record parser as a row without a language (`FormUserInput`), the history draws a
+  language badge only for a cell that has a language (`showsLanguageBadge`) and a historical file request names a
+  file language only when the cell has one (`historicalFileRequest`); `LANGUAGE_INDEPENDENT_ID`,
+  `isLanguageIndependent` and their guard test are gone. Built against the local shared `1.38.0-slice`
+  (`npm install --no-save`); the pin to the published `1.38.0` and the regenerated
+  `config/appLibraries.generated.json` follow with the release (F151).
 
 - Changed (refactor, task `2026-12-08-architecture-cleanup`, part 3): every F576 layer break
   moved behind `services/` (auth register/forgot/validate wrappers, plugin manifest, sync
