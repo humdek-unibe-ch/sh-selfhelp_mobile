@@ -24,10 +24,8 @@ export function Radio({ section, values }: IStyleProps): React.ReactElement {
     const required = readBooleanField(section, 'is_required', false);
     const disabled = readBooleanField(section, 'disabled', false);
     const initial = readField<string>(section, 'value') ?? '';
-    const items = resolveOptions(
-        readField(section, 'items') ?? readField(section, 'radio_options'),
-        readField(section, 'option_labels'),
-    );
+    // Each item carries the server-filled `label` (the code when it has no text).
+    const items = resolveOptions(readField(section, 'items') ?? readField(section, 'radio_options'));
     const accent = colorToHex(readField<string>(section, 'color') ?? 'blue', 6) ?? colors.primary;
     const { value, error, setValue } = useFieldBinding(name, initial);
 
