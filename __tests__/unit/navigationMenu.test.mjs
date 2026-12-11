@@ -13,7 +13,7 @@ import {
     isKeywordOnResolvedMobileMenu,
     opensAsOffMenuModal,
     resolvePageNavigation,
-} from '../../components/shell/navigationUtils.ts';
+} from '../../services/navigationUtils.ts';
 
 const pages = [
     { id: 1, id_pages: 1, keyword: 'home', is_headless: false, children: [] },
@@ -106,7 +106,7 @@ test('resolvePageNavigation: off-menu target opens as a modal', () => {
 });
 
 test('holder tab press resolves to first visible child route', async () => {
-    const { resolveTabPressHref } = await import('../../components/shell/navigationUtils.ts');
+    const { resolveTabPressHref } = await import('../../services/navigationUtils.ts');
     const holderItem = {
         id: 10,
         item_type: 'page',
@@ -136,7 +136,7 @@ test('drawer active trail auto-expands ancestors of the current page', async () 
 });
 
 test('bottom tabs are sliced to the menu item_limit', async () => {
-    const { getBottomTabMenuItems } = await import('../../components/shell/navigationUtils.ts');
+    const { getBottomTabMenuItems } = await import('../../services/navigationUtils.ts');
     const tabItem = (id, keyword) => ({
         id,
         item_type: 'page',

@@ -75,7 +75,7 @@ export async function updateForm(payload: IFormUpdateRequest, files: TPickedFile
 export async function deleteFormRecord(payload: IFormDeleteRequest): Promise<TFormResult> {
     try {
         const body = await send<IFormDeleteResponse>(buildDeleteRequest(payload));
-        if (body.error) return { kind: 'error', message: body.error };
+        if (body.error) return { kind: 'error', message: body.message ?? '' };
         return { kind: 'ok', data: undefined };
     } catch (e) {
         return failureOf(e);

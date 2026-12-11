@@ -107,11 +107,13 @@ test('host shared package exposes the mobile host-services bridge at 0.5.0', asy
 
 test('the app hands plugins its active UI adapters as host.ui so plugin chrome gets HeroUI and the app theme', () => {
     // The app wiring cannot load under node (heroui-native, Expo), so the wiring is checked in the source:
-    // `ui` is the same composed adapter set core styles import from the adapter seam.
-    const source = readFileSync(fileURLToPath(new URL('../../services/pluginHostServices.ts', import.meta.url)), 'utf-8');
-    assert.match(source, /import \{ adapters \} from '@\/components\/ui\/adapters';/);
-    const factory = source.slice(source.indexOf('export function createMobileHostServices'));
-    assert.match(factory, /ui: adapters,/);
+    // providers pass the composed adapter set; services never import from components/.
+    const hostSource = readFileSync(fileURLToPath(new URL('../../services/pluginHostServices.ts', import.meta.url)), 'utf-8');
+    const bootstrapSource = readFileSync(fileURLToPath(new URL('../../providers/NativeBootstrap.tsx', import.meta.url)), 'utf-8');
+    assert.doesNotMatch(hostSource, /from '@\/components\//);
+    assert.match(hostSource, /ui: options\.ui,/);
+    assert.match(bootstrapSource, /import \{ adapters \} from '@\/components\/ui\/adapters';/);
+    assert.match(bootstrapSource, /registerMobileHostServices\(\{ ui: adapters \}\)/);
 });
 
 test('web-preview snapshot bundles SurveyJS at the WebView renderer contract', () => {
@@ -292,7 +294,7 @@ test('upload honours PUT and an empty answer body', async () => {
 test('a 401 the host cannot recover is sessionExpired, and the temporary file is still removed', async () => {
     const { deps, log } = uploadDeps({
         send: async () => {
-            throw { response: { status: 401, data: { error: 'Expired JWT Token' } }, message: 'Request failed with status code 401' };
+            throw { response: { status: 401, data: { error: 'unauthorized', message: 'Expired JWT Token' } }, message: 'Request failed with status code 401' };
         },
     });
     const answer = await performHostUpload(
@@ -322,14 +324,14 @@ test('another failure carries the backend reason and is not a session problem', 
     assert.equal(answer.sessionExpired, false);
     assert.equal(log.failures.length, 1);
 
-    // A request that never reached the server is status 0.
+    // A request that never reached the server is status 0, with no text: the transport's English is never shown.
     const { deps: offline } = uploadDeps({
         send: async () => {
             throw new Error('Network Error');
         },
     });
     const none = await performHostUpload({ path: '/cms-api/v1/plugins/x/answer', files: [audioByUri] }, offline);
-    assert.deepEqual([none.ok, none.status, none.error, none.sessionExpired], [false, 0, 'Network Error', false]);
+    assert.deepEqual([none.ok, none.status, none.error, none.sessionExpired], [false, 0, undefined, false]);
 });
 
 test('a temporary file that cannot be removed does not change the answer', async () => {

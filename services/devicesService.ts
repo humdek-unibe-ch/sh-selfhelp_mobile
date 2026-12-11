@@ -12,8 +12,9 @@ SPDX-License-Identifier: MPL-2.0
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
-import { getApiClient } from '@/services/apiClient';
 import { API_VERSION_PREFIX } from '@selfhelp/shared';
+
+import { getApiClient } from '@/services/apiClient';
 
 export async function reportPushToken(token: string): Promise<void> {
     try {

@@ -18,9 +18,9 @@ const root = join(here, '../..');
 const manifest = JSON.parse(readFileSync(join(root, 'release-manifest.json'), 'utf8'));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
-test('supports.core requires >=0.2.0 (authoritative vs package version)', () => {
+test('supports.core requires >=0.3.0 (authoritative vs package version)', () => {
     assert.equal(manifest.kind, 'mobile-preview');
-    assert.equal(manifest.supports.core, '>=0.2.0 <0.3.0');
+    assert.equal(manifest.supports.core, '>=0.3.0 <0.4.0');
 });
 
 const SHARED_PACKAGE = '@selfhelp/shared';
@@ -34,7 +34,7 @@ test('pins @selfhelp/shared to one exact published version', () => {
         '$@selfhelp/shared',
         'the override must follow the dependency pin (a literal version makes `npm install --no-save <packed artifact>` fail with EOVERRIDE)',
     );
-    assert.equal(pinned, '1.37.0');
+    assert.equal(pinned, '1.38.0');
 });
 
 test('lockfile resolves the pinned @selfhelp/shared from the npm registry', () => {
@@ -46,15 +46,15 @@ test('lockfile resolves the pinned @selfhelp/shared from the npm registry', () =
     assert.equal(installed.resolved, `https://registry.npmjs.org/${SHARED_PACKAGE}/-/shared-${pinned}.tgz`);
 });
 
-test('mobile package 0.2.0 + supports.core accepts core 0.2.0 and rejects 0.1.45', () => {
-    assert.equal(pkg.version, '0.2.0');
+test('mobile package 0.3.0 + supports.core accepts core 0.3.0 and rejects 0.2.9', () => {
+    assert.equal(pkg.version, '0.3.0');
     const range = manifest.supports.core;
-    assert.equal(semver.satisfies('0.2.0', range, { includePrerelease: true }), true);
-    assert.equal(semver.satisfies('0.1.45', range, { includePrerelease: true }), false);
+    assert.equal(semver.satisfies('0.3.0', range, { includePrerelease: true }), true);
+    assert.equal(semver.satisfies('0.2.9', range, { includePrerelease: true }), false);
 });
 
 test('supports.core is a concrete semver range string', () => {
     assert.equal(typeof manifest.supports?.core, 'string');
     assert.ok(semver.validRange(manifest.supports.core));
-    assert.match(manifest.supports.core, />=0\.2\.0/);
+    assert.match(manifest.supports.core, />=0\.3\.0/);
 });

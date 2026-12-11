@@ -177,6 +177,7 @@ Linting and typechecking are mandatory whenever code changes. They are not optio
   - No floating promises (`no-floating-promises`) and no misused promises (`no-misused-promises`, with the documented React-friendly `checksVoidReturn.attributes: false` so `async` `onPress`/`onSubmit` handlers stay legal) — mark intentionally fire-and-forget promises with the `void` operator.
   - Consistent, side-effect-free type imports (`consistent-type-imports`) and no duplicate imports (`import/no-duplicates`).
   - React Hooks rules from `eslint-config-expo` (`react-hooks/rules-of-hooks`) — never call hooks conditionally or in loops.
+  - Layer rules (`selfhelp/layers/*` in `eslint.config.js`, workspace rule 1.4c): no `fetch`, axios default import or `getApiClient` outside `services/`; `services/`, `stores/` and `native/` import no component. Named `AxiosError` / `isAxiosError` stay allowed. The exception list is empty (F576 done); never add one, fix the break instead (see `docs/developer/architecture.md` "Layer rules (ESLint)").
 - `import/no-named-as-default-member` is intentionally turned **off** in `eslint.config.js` (documented inline): it false-positives on the documented idiomatic APIs of default-export libraries that also publish same-named named exports (`axios.create()`, `i18n.changeLanguage()`/`i18n.use()`). This is a behaviour-preserving config decision, not a blanket disable to hide bugs — every correctness/type-safety rule stays enforced.
 - Do not weaken `eslint.config.js` or `tsconfig.json` rules just to make checks pass. Do not introduce Next.js/browser-only rules — this is an Expo / React Native repo and the config layers on `eslint-config-expo`, not `eslint-config-next`.
 - Preserve SPDX/license headers; run `npm run headers:check` if you add or move files.
@@ -337,7 +338,8 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 - A new CMS style impl extends `__tests__/registry-parity.test.mjs` and adds a renderer snapshot under `__tests__/renderer/` (snapshot harness `__tests__/support/renderMobile.ts`).
 - The mobile golden workflow (`form → action → job`) lives at `e2e/golden/form-action-job.yaml` (Maestro). It is release-tier (self-hosted macOS + a QA stack) and is NOT part of `plugin-mobile-check.yml` (whose required-check job id is `mobile-parity`).
 - **Coverage gate state (rule 20):** mobile has **no coverage gate** today. The renderer/helper suite runs on the Node test runner (`node --test`), which is not wired to a coverage reporter, and there is no `test:coverage` script. Rule 20's "≥ 60% on new files / no > 1% regression" target is therefore **planned/staged** for mobile, not enforced — do not describe mobile coverage as blocking until a coverage reporter + threshold job exist. Only `@selfhelp/shared` ships a blocking coverage gate today (see the host `docs/developer/15-testing-guidelines.md` "Coverage gates").
-- Standard mobile test commands: `npm test`, `npm run typecheck`, `npm run lint`, `npm run test:renderer`, and `npm run test:e2e` (Maestro, release-tier). Do not invent new names.
+- Standard mobile test commands: `npm test`, `npm run typecheck`, `npm run lint`, `npm run test:renderer`, `npm run test:e2e` (Maestro, release-tier), and `npm run test:dev` / `npm run test:dev:stop` (web build journeys). Do not invent new names.
+- **Screen proof in a task** (workspace `concepts/commands/testing.md` 10a): a journey spec of the web build imports `test` and `expect` from `e2e/web/utils/shots.ts`, calls `pageShots(page, { allow })` (only the `CONSOLE_ALLOWANCES` that test expects) and `shots.take('<check id>', 'phone', '<state>')`; pictures are saved only when `SELFHELP_E2E_SHOTS` names a folder; any other console or page error fails the test. The helper mirrors `sh-selfhelp_frontend/e2e/utils/shots.ts` (F581). A sign-in journey without the stack or the QA credentials fails, it does not skip. The web build does not prove camera, microphone, push, secure storage, haptics or a plugin's WebView bridge: those stay device checks in the browser log. `npm test` does not run the Playwright specs.
 
 ## Build / Dev Commands
 
@@ -352,6 +354,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 - `npm run lint:fix`: ESLint auto-fix.
 - `npm test`: run Node tests.
 - `npm run web:build`: export web preview.
+- `npm run test:dev -- e2e/web/<spec>.spec.ts`: Playwright (Chromium, phone size) on the web build against the kept-alive QA stack (`npm run e2e:up` in `sh-selfhelp_frontend` first); starts this checkout's web app on 8190 if needed (`SELFHELP_E2E_MOBILE_PORT`), reuses only its own, resets nothing. `npm run test:dev:stop` stops that web app. Details: `docs/developer/web-e2e.md`.
 - `npm run build:dev:android`, `npm run build:preview:android`, `npm run build:dev:ios`, `npm run build:preview:ios`: EAS build wrappers.
 - `npm run instance:add`: scaffold a production instance profile.
 - `npm run instance:validate -- production-<slug>`: validate an instance profile.

@@ -43,7 +43,7 @@ export function FormListCell({ value, column, palette, text }: IFormListCellProp
         );
     }
 
-    const content = formatListCell(value, column.format);
+    const content = formatListCell(value, column.format, text);
     if (content === '') {
         return <EmptyCell palette={palette} text={text} />;
     }

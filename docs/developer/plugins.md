@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-12-01 (runtime props of a plugin style); the rest 2026-06-03.
+Last verified: 2026-12-10 (host service `text`); 2026-12-01 (runtime props of a plugin style); the rest 2026-06-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Plugins are a first-class extension point of the SelfHelp CMS. The web
@@ -170,8 +170,12 @@ Light/Dark/Auto setting, resolved. `values` is the core styles' map built in
 `color_scheme`, `page_route_params`); a plugin reads `page`, and falls back to
 `values` only to support an older app. The host services a plugin may call
 (`request`, `navigate`, `upload`, `requestPermission`, `openAppSettings`,
-`getPluginStorage`) are implemented in `services/pluginHostServices.ts`; their
-contract is in the backend repository's `docs/plugins/mobile-plugins.md`.
+`getPluginStorage`, and `text` from plugin API 0.6.0) are implemented in
+`services/pluginHostServices.ts`; their contract is in the backend repository's
+`docs/plugins/mobile-plugins.md`. `text('<pluginId>.<key>', params)` answers the
+plugin's system text in the app language from the answer of
+`providers/SystemTextsProvider.tsx` (the key itself when it is unknown);
+`PluginStyleHost` re-renders the plugin when the texts change.
 
 The fallback never crashes the page. It is the intended UX for:
 

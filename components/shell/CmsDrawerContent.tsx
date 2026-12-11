@@ -30,7 +30,7 @@ import {
     getNavigationItemHref,
     getNavigationItemLabel,
     menuItemToPageItem,
-} from './navigationUtils';
+} from '@/services/navigationUtils';
 import { PageMenuIcon } from './PageMenuIcon';
 
 export function CmsDrawerContent(props: DrawerContentComponentProps): React.ReactElement {

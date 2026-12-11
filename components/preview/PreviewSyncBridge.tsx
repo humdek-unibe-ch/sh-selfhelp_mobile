@@ -52,8 +52,8 @@ import {
     type TPreviewBridgeMessage,
 } from '@selfhelp/shared';
 
-import { isKeywordOnResolvedMobileMenu } from '@/components/shell/navigationUtils';
-import { navigateToResolvedPath } from '@/components/shell/usePageNavigation';
+import { isKeywordOnResolvedMobileMenu } from '@/services/navigationUtils';
+import { navigateToResolvedPath } from '@/services/pageNavigation';
 import { getWebPreviewRuntime } from '@/config/webPreview';
 import { useNavigation } from '@/hooks/useNavigation';
 import { usePages } from '@/hooks/usePages';
@@ -171,7 +171,7 @@ export function PreviewSyncBridge(): null {
                 return;
             }
             // Apply the SAME app-wide rule as in-app navigation
-            // (components/shell/usePageNavigation.ts): an OFF-MENU page (footer-only,
+            // (services/pageNavigation.ts): an OFF-MENU page (footer-only,
             // unassigned, headless, or unknown) opens as a MODAL sheet over the
             // current page; an ON-MENU page routes full-screen. Until the pages load
             // we treat the target as on-menu so a real menu link is never trapped

@@ -20,10 +20,8 @@ export function SegmentedControl({ section, values }: IStyleProps): React.ReactE
     const name = readField<string>(section, 'name') ?? '';
     const label = useInterpolatedField(section, 'label', values);
     const disabled = readBooleanField(section, 'disabled', false);
-    const segments = resolveOptions(
-        readField(section, 'segmented_control_data'),
-        readField(section, 'option_labels'),
-    );
+    // Each item carries the server-filled `label` (the code when it has no text).
+    const segments = resolveOptions(readField(section, 'segmented_control_data'));
     const initial = readField<string>(section, 'value') ?? segments[0]?.value ?? '';
     const { value, error, setValue } = useFieldBinding(name, initial);
     const colors = useAppColors();
