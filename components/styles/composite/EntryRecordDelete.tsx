@@ -13,6 +13,7 @@ import { readField, useInterpolatedField } from '@/components/renderer/useField'
 import { deleteFormRecord } from '@/services/formsService';
 import { describeFormFailure } from '@/services/formResults';
 import { useWritePreview } from '@/hooks/useWritePreview';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * Delete trigger for an entryRecord. Shows a native confirmation
@@ -36,6 +37,7 @@ export function EntryRecordDelete({ section, values }: IStyleProps): React.React
     // The backend delete requires `page_id`; `PageRenderer` seeds it into values.
     const pageId = typeof values.page_id === 'number' ? values.page_id : Number(values.page_id);
     const queryClient = useQueryClient();
+    const t = useSystemText();
     // The delete acts on the page version the person looks at (the draft only in preview mode).
     const preview = useWritePreview();
 
@@ -58,7 +60,10 @@ export function EntryRecordDelete({ section, values }: IStyleProps): React.React
             void queryClient.invalidateQueries({ queryKey: ['page'] });
         } else {
             // A stale delete wrote nothing: say so (the page is read again, so the person sees the latest version).
-            Alert.alert('Error', describeFormFailure(result, 'Failed to delete entry.'));
+            Alert.alert(
+                t('mobile.entry_table.error_title'),
+                describeFormFailure(result, t('mobile.entry_table.delete_failed'), t('mobile.form_list.conflict_delete_body')),
+            );
             if (result.kind === 'stale') {
                 void queryClient.invalidateQueries({ queryKey: ['page'] });
             }
