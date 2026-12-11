@@ -30,6 +30,7 @@ import { useNavigation } from '@/hooks/useNavigation';
 import { recordLastVisited } from '@/services/navigationService';
 import { pageScreenOutcome } from '@/services/pageScreenOutcome';
 import { findPageByKeyword } from '@/services/navigationUtils';
+import { apiErrorText } from '@/services/authFailure';
 import { PageRenderer } from './PageRenderer';
 import { RouteParamsContext } from './RouteParamsContext';
 import { MobileBranchNavigation } from './MobileBranchNavigation';
@@ -231,7 +232,7 @@ export function CmsPageScreen({
         return (
             <ErrorScreen
                 title={t('error')}
-                message={error?.message}
+                message={apiErrorText(error, '') || undefined}
                 onRetry={() => {
                     void refetch();
                 }}
