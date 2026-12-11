@@ -10,9 +10,11 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { resolveMantineVariant } from '@selfhelp/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
+import { apiErrorText } from '@/services/authFailure';
 import { completeValidation } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * `validate` finishes the registration flow: the user receives a
@@ -36,9 +38,10 @@ import { useAppColors } from '@/hooks/useAppColors';
  */
 export function Validate({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
-    const labelPassword = useInterpolatedField(section, 'label_pw', values) || 'Password';
-    const labelPasswordConfirm = useInterpolatedField(section, 'label_pw_confirm', values) || 'Confirm password';
-    const labelSubmit = useInterpolatedField(section, 'label_activate', values) || 'Activate account';
+    const t = useSystemText();
+    const labelPassword = useInterpolatedField(section, 'label_pw', values) || t('mobile.validate.label_password');
+    const labelPasswordConfirm = useInterpolatedField(section, 'label_pw_confirm', values) || t('mobile.validate.label_password_confirm');
+    const labelSubmit = useInterpolatedField(section, 'label_activate', values) || t('mobile.validate.label_submit');
     const labelTitle = useInterpolatedField(section, 'label_title', values);
 
     const sharedColor = readField<string>(section, 'btn_save_color');
@@ -53,11 +56,11 @@ export function Validate({ section, values }: IStyleProps): React.ReactElement {
 
     const onSubmit = async (): Promise<void> => {
         if (pw !== pw2) {
-            Alert.alert('Error', 'Passwords do not match');
+            Alert.alert(t('mobile.validate.error_title'), t('mobile.validate.passwords_mismatch'));
             return;
         }
         if (!params.user_id || !params.token) {
-            Alert.alert('Error', 'Invalid validation link');
+            Alert.alert(t('mobile.validate.error_title'), t('mobile.validate.invalid_link'));
             return;
         }
         setBusy(true);
@@ -67,9 +70,9 @@ export function Validate({ section, values }: IStyleProps): React.ReactElement {
                 token: params.token,
                 password: pw,
             });
-            Alert.alert('Account activated', 'You can now log in.');
+            Alert.alert(t('mobile.validate.activated_title'), t('mobile.validate.activated_message'));
         } catch (e) {
-            Alert.alert('Activation failed', (e as Error).message);
+            Alert.alert(t('mobile.validate.failed_title'), apiErrorText(e, '') || undefined);
         }
         setBusy(false);
     };

@@ -49,6 +49,7 @@ import {
     removeAuthScopedQueries,
 } from '@/services/sessionService';
 import { fetchCurrentUser, userDataQueryKey } from '@/services/userService';
+import { withVisitorLanguage } from '@/services/visitorLanguage';
 
 export type TLoginResult =
     | { kind: 'ok' }
@@ -57,12 +58,12 @@ export type TLoginResult =
 
 export async function login(payload: ILoginRequest): Promise<TLoginResult> {
     const baseURL = useServerStore.getState().serverUrl;
-    if (!baseURL) return { kind: 'error', message: 'No backend selected' };
+    if (!baseURL) return { kind: 'error', message: '', fieldErrors: {} };
     try {
         const resp = await axios.post<ILoginSuccessResponse | ITwoFactorRequiredResponse>(
             `${baseURL}${ENDPOINTS.AUTH.LOGIN}`,
             payload,
-            { headers: buildMobileClientHeaders() }
+            { headers: buildMobileClientHeaders(), params: withVisitorLanguage(ENDPOINTS.AUTH.LOGIN, undefined) }
         );
         const data = resp.data.data;
         if (data && 'requires_2fa' in data && data.requires_2fa) {
@@ -72,7 +73,7 @@ export async function login(payload: ILoginRequest): Promise<TLoginResult> {
             await commitAuthSuccess(baseURL, data.access_token, data.refresh_token, data.user);
             return { kind: 'ok' };
         }
-        return { kind: 'error', message: resp.data.error ?? 'Unknown error' };
+        return { kind: 'error', message: resp.data.message ?? '', fieldErrors: {} };
     } catch (e) {
         debugLogger.warn(`login error: ${(e as Error).message}`, 'authService');
         return authFailure(e);
@@ -81,43 +82,51 @@ export async function login(payload: ILoginRequest): Promise<TLoginResult> {
 
 export async function verifyTwoFactor(payload: ITwoFactorVerifyRequest): Promise<TLoginResult> {
     const baseURL = useServerStore.getState().serverUrl;
-    if (!baseURL) return { kind: 'error', message: 'No backend selected' };
+    if (!baseURL) return { kind: 'error', message: '', fieldErrors: {} };
     try {
         const resp = await axios.post<ITwoFactorVerifySuccessResponse>(
             `${baseURL}${ENDPOINTS.AUTH.TWO_FACTOR_VERIFY}`,
             payload,
-            { headers: buildMobileClientHeaders() }
+            { headers: buildMobileClientHeaders(), params: withVisitorLanguage(ENDPOINTS.AUTH.TWO_FACTOR_VERIFY, undefined) }
         );
         const data = resp.data.data;
         if (data?.access_token) {
             await commitAuthSuccess(baseURL, data.access_token, data.refresh_token, data.user);
             return { kind: 'ok' };
         }
-        return { kind: 'error', message: resp.data.error ?? 'Unknown error' };
+        return { kind: 'error', message: resp.data.message ?? '', fieldErrors: {} };
     } catch (e) {
         return authFailure(e);
     }
 }
 
+export type TRegisterResult = { kind: 'ok' } | TAuthFailure;
+
 /**
  * Self-service registration (CMS `register` style). Uses raw axios like login:
- * the call is unauthenticated. Errors propagate so the style can show them.
+ * the call is unauthenticated. A refusal comes back as the server's message and field errors.
  */
 export async function registerAccount(payload: {
     pageId: number;
     email: string;
     code?: string;
-}): Promise<void> {
+}): Promise<TRegisterResult> {
     const baseURL = useServerStore.getState().serverUrl;
-    await axios.post(
-        `${baseURL}${ENDPOINTS.AUTH.LOGIN.replace('/login', '/register')}`,
-        {
-            page_id: payload.pageId,
-            email: payload.email,
-            ...(payload.code ? { code: payload.code } : {}),
-        },
-        { headers: buildMobileClientHeaders() },
-    );
+    const url = ENDPOINTS.AUTH.LOGIN.replace('/login', '/register');
+    try {
+        await axios.post(
+            `${baseURL}${url}`,
+            {
+                page_id: payload.pageId,
+                email: payload.email,
+                ...(payload.code ? { code: payload.code } : {}),
+            },
+            { headers: buildMobileClientHeaders(), params: withVisitorLanguage(url, undefined) },
+        );
+        return { kind: 'ok' };
+    } catch (e) {
+        return authFailure(e);
+    }
 }
 
 /**
@@ -128,6 +137,7 @@ export async function requestPasswordReset(payload: IForgotPasswordRequest): Pro
     const baseURL = useServerStore.getState().serverUrl;
     await axios.post(`${baseURL}${ENDPOINTS.AUTH.FORGOT_PASSWORD}`, payload, {
         headers: buildMobileClientHeaders(),
+        params: withVisitorLanguage(ENDPOINTS.AUTH.FORGOT_PASSWORD, undefined),
     });
 }
 
@@ -140,10 +150,11 @@ export async function completeValidation(payload: {
     password: string;
 }): Promise<void> {
     const baseURL = useServerStore.getState().serverUrl;
+    const url = ENDPOINTS.USER.COMPLETE_VALIDATION(payload.userId, payload.token);
     await axios.post(
-        `${baseURL}${ENDPOINTS.USER.COMPLETE_VALIDATION(payload.userId, payload.token)}`,
+        `${baseURL}${url}`,
         { password: payload.password },
-        { headers: buildMobileClientHeaders() },
+        { headers: buildMobileClientHeaders(), params: withVisitorLanguage(url, undefined) },
     );
 }
 
