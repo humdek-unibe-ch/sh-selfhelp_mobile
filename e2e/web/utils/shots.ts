@@ -65,7 +65,7 @@ export const CONSOLE_ALLOWANCES = {
         // A refused sign-in (wrong password) is answered 401 by design and the screen shows the refusal; the
         // spec that refuses a sign-in asserts the status and the visible message itself.
         pattern: /Failed to load resource: the server responded with a status of 401/,
-        url: /\/cms-api\/v1\/auth\/login$/,
+        url: /\/cms-api\/v1\/auth\/login(\?language_id=\d+)?$/,
         why: 'a wrong password is answered 401 on purpose; the sign-in spec checks the status and the message itself',
     },
 } as const satisfies Record<string, { pattern: RegExp; url: RegExp; why: string }>;
