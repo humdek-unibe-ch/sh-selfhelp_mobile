@@ -34,6 +34,9 @@ SPDX-License-Identifier: MPL-2.0
  * `ui` (C35) hands plugins the app's active adapter set, the same components the
  * core styles render with, so a plugin's native chrome gets HeroUI and the app's
  * light/dark theme.
+ *
+ * `text` (plugin API 0.6.0) answers a plugin's system text by its full key
+ * `<pluginId>.<key>` from the app's loaded system texts (`SystemTextsProvider`).
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -66,6 +69,7 @@ import {
     type IUploadTempFile,
 } from '@/services/pluginHostBridge';
 import { createPluginStorage, type IPluginStorageContext } from '@/services/pluginStorage';
+import { currentSystemText } from '@/services/systemTexts';
 import { useAuthStore } from '@/stores/authStore';
 import { useServerStore } from '@/stores/serverStore';
 
@@ -243,6 +247,7 @@ export function createMobileHostServices(options: IMobileHostServicesOptions): I
             searchManaged: (params) => searchManagedUsers(params ?? {}),
         },
         ui: options.ui,
+        text: currentSystemText,
     };
 }
 

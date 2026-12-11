@@ -294,7 +294,7 @@ test('upload honours PUT and an empty answer body', async () => {
 test('a 401 the host cannot recover is sessionExpired, and the temporary file is still removed', async () => {
     const { deps, log } = uploadDeps({
         send: async () => {
-            throw { response: { status: 401, data: { error: 'Expired JWT Token' } }, message: 'Request failed with status code 401' };
+            throw { response: { status: 401, data: { error: 'unauthorized', message: 'Expired JWT Token' } }, message: 'Request failed with status code 401' };
         },
     });
     const answer = await performHostUpload(
@@ -324,14 +324,14 @@ test('another failure carries the backend reason and is not a session problem', 
     assert.equal(answer.sessionExpired, false);
     assert.equal(log.failures.length, 1);
 
-    // A request that never reached the server is status 0.
+    // A request that never reached the server is status 0, with no text: the transport's English is never shown.
     const { deps: offline } = uploadDeps({
         send: async () => {
             throw new Error('Network Error');
         },
     });
     const none = await performHostUpload({ path: '/cms-api/v1/plugins/x/answer', files: [audioByUri] }, offline);
-    assert.deepEqual([none.ok, none.status, none.error, none.sessionExpired], [false, 0, 'Network Error', false]);
+    assert.deepEqual([none.ok, none.status, none.error, none.sessionExpired], [false, 0, undefined, false]);
 });
 
 test('a temporary file that cannot be removed does not change the answer', async () => {
